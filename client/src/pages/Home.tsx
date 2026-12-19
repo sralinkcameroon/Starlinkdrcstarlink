@@ -380,7 +380,7 @@ export default function Home() {
         {tab === "settings" && renderSettings()}
       </main>
 
-      <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#AAB8C9]/50 bg-[#071B35]/95 px-5 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 backdrop-blur">
+      <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#0f6fb8] bg-[#168BDF] px-5 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(22,139,223,0.28)]">
         <div className="mx-auto flex max-w-[480px] items-center justify-around">
           <NavButton active={tab === "status"} onClick={() => setTab("status")} icon={<Activity className="h-8 w-8" />} label={text.status} />
           <NavButton active={tab === "plans"} onClick={() => setTab("plans")} icon={<Layers3 className="h-8 w-8" />} label={text.plans} />
@@ -432,5 +432,5 @@ function SettingRow({ icon, title, value }: { icon: React.ReactNode; title: stri
 }
 
 function NavButton({ active, onClick, icon, label }: { active: boolean; onClick: () => void; icon: React.ReactNode; label: string }) {
-  return <button onClick={onClick} className={`flex min-w-[90px] flex-col items-center gap-1 text-sm ${active ? "font-bold text-[#168BDF]" : "text-[#202b4c]"}`}>{icon}<span>{label}</span></button>;
+  return <button onClick={onClick} className={`flex min-w-[90px] flex-col items-center gap-1 text-sm ${active ? "font-bold text-white" : "text-white/75"}`}>{icon}<span>{label}</span></button>;
 }
