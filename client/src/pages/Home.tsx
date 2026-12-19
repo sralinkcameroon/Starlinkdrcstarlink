@@ -145,11 +145,11 @@ export default function Home() {
 
       {selected && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center"
+          className="fixed inset-0 z-50 flex min-h-screen items-center justify-center bg-white"
           onClick={close}
         >
           <div
-            className="w-full max-w-sm rounded-t-2xl bg-white p-5 shadow-xl sm:rounded-2xl"
+            className="min-h-screen w-full bg-white p-5 sm:flex sm:max-w-sm sm:flex-col sm:justify-center"
             onClick={e => e.stopPropagation()}
           >
             <button
