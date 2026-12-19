@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["worker/**/*.ts", "server/telegram.ts"],
+  "compilerOptions": {
+    "types": ["node", "@cloudflare/workers-types"],
+    "noEmit": true
+  }
+}

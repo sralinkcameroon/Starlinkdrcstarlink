@@ -42,17 +42,27 @@ type TelegramUpdate = {
 
 const approvals = new Map<string, ApprovalRequest>();
 let registeredWebhookUrl = "";
+let runtimeConfig: Record<string, string | undefined> = {};
+
+export function configureTelegramRuntime(config: Record<string, string | undefined>) {
+  runtimeConfig = config;
+  registeredWebhookUrl = "";
+}
+
+function configValue(name: string) {
+  return runtimeConfig[name] ?? (typeof process !== "undefined" ? process.env[name] : undefined) ?? "";
+}
 
 function botToken() {
-  return process.env.TELEGRAM_BOT_TOKEN ?? "";
+  return configValue("TELEGRAM_BOT_TOKEN");
 }
 
 function adminChatId() {
-  return process.env.TELEGRAM_CHAT_ID ?? "";
+  return configValue("TELEGRAM_CHAT_ID");
 }
 
 function webhookSecret() {
-  return process.env.TELEGRAM_WEBHOOK_SECRET ?? "";
+  return configValue("TELEGRAM_WEBHOOK_SECRET");
 }
 
 function telegramUrl(method: string) {
@@ -117,6 +127,7 @@ export async function requestTelegramApproval(input: {
     throw new Error("Telegram approval is not configured");
   }
   await ensureTelegramWebhook(input.webhookUrl);
+  cleanupExpiredApprovals();
 
   const request: ApprovalRequest = {
     id: randomUUID(),
@@ -155,6 +166,7 @@ export async function requestTelegramApproval(input: {
 }
 
 export function getTelegramApproval(id: string) {
+  cleanupExpiredApprovals();
   const request = approvals.get(id);
   if (!request) return undefined;
   return { requestId: request.id, status: request.status };
@@ -234,6 +246,7 @@ function sameSecret(received: string | undefined, expected: string) {
 
 export async function handleTelegramWebhook(update: TelegramUpdate, secretToken?: string) {
   if (!sameSecret(secretToken, webhookSecret())) return false;
+  cleanupExpiredApprovals();
   await handleCallback(update);
   return true;
 }
@@ -244,7 +257,7 @@ export async function ensureTelegramWebhook(webhookUrl?: string) {
     throw new Error("Telegram webhook is not configured");
   }
 
-  const configuredUrl = webhookUrl || process.env.TELEGRAM_WEBHOOK_URL;
+  const configuredUrl = webhookUrl || configValue("TELEGRAM_WEBHOOK_URL");
   if (!configuredUrl) {
     throw new Error("Telegram webhook URL is not configured");
   }
@@ -263,7 +276,7 @@ export async function ensureTelegramWebhook(webhookUrl?: string) {
 }
 
 export function startTelegramWebhook() {
-  const configuredUrl = process.env.TELEGRAM_WEBHOOK_URL;
+  const configuredUrl = configValue("TELEGRAM_WEBHOOK_URL");
   if (!configuredUrl) return;
   void ensureTelegramWebhook(configuredUrl).catch(error => {
     console.error("Telegram webhook registration error:", error instanceof Error ? error.message : "unknown error");
@@ -272,9 +285,9 @@ export function startTelegramWebhook() {
 
 // Keep completed requests available briefly for the browser to receive the result,
 // then remove them so phone numbers and bundle numbers are not retained in memory.
-setInterval(() => {
+function cleanupExpiredApprovals() {
   const cutoff = Date.now() - 15 * 60 * 1000;
   for (const [id, request] of approvals) {
     if (request.createdAt < cutoff) approvals.delete(id);
   }
-}, 60 * 1000).unref();
+}
