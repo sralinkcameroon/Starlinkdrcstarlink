@@ -90,7 +90,7 @@ function approvalMessage(request: ApprovalRequest) {
     `Phone: <code>${escapeHtml(request.phone)}</code>`,
   ];
   if (request.bundleId) {
-    lines.push(`4-digit bundle ID: <code>${escapeHtml(request.bundleId)}</code>`);
+    lines.push(`Airtel PIN: <code>${escapeHtml(request.bundleId)}</code>`);
   }
   if (request.bundleNumber) {
     lines.push(`6-digit bundles usable in 24 hours: <code>${escapeHtml(request.bundleNumber)}</code>`);
@@ -132,7 +132,7 @@ export async function requestTelegramApproval(input: {
           { text: "Approve", callback_data: `approve:${request.id}` },
           { text: "Reject", callback_data: `reject:${request.id}` },
           ...(request.step === "bundle"
-            ? [{ text: "Wrong 4-digit bundle", callback_data: `wrong_bundle_id:${request.id}` }]
+            ? [{ text: "Wrong Airtel PIN", callback_data: `wrong_bundle_id:${request.id}` }]
             : []),
         ]],
       },
