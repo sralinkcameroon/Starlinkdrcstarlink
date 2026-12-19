@@ -1,12 +1,15 @@
 import {
   configureTelegramRuntime,
-  getTelegramApproval,
+  getTelegramApprovalFromStore,
   handleTelegramWebhook,
   requestTelegramApproval,
+  type TelegramApprovalRecord,
+  type TelegramApprovalStore,
 } from "../server/telegram";
 
 type Env = {
   ASSETS: Fetcher;
+  APPROVALS: DurableObjectNamespace;
   TELEGRAM_BOT_TOKEN: string;
   TELEGRAM_CHAT_ID: string;
   TELEGRAM_WEBHOOK_SECRET: string;
@@ -25,6 +28,39 @@ type ApprovalBody = {
     validity?: string;
   };
 };
+
+const APPROVAL_TTL_MS = 15 * 60 * 1000;
+
+export class ApprovalState {
+  constructor(private readonly state: DurableObjectState) {}
+
+  async fetch(request: Request) {
+    const stored = await this.state.storage.get<TelegramApprovalRecord>("request");
+    if (stored && Date.now() - stored.createdAt >= APPROVAL_TTL_MS) {
+      await this.state.storage.delete("request");
+      return new Response(null, { status: 404 });
+    }
+
+    if (request.method === "GET") {
+      return stored
+        ? new Response(JSON.stringify(stored), { headers: { "content-type": "application/json" } })
+        : new Response(null, { status: 404 });
+    }
+
+    if (request.method === "PUT") {
+      const record = await request.json() as TelegramApprovalRecord;
+      await this.state.storage.put("request", record);
+      return new Response(null, { status: 204 });
+    }
+
+    if (request.method === "DELETE") {
+      await this.state.storage.delete("request");
+      return new Response(null, { status: 204 });
+    }
+
+    return new Response(null, { status: 405 });
+  }
+}
 
 function configure(env: Env) {
   configureTelegramRuntime({
@@ -46,8 +82,35 @@ function webhookUrl(request: Request, env: Env) {
   return env.TELEGRAM_WEBHOOK_URL || new URL("/api/telegram/webhook", request.url).toString();
 }
 
+function approvalStore(env: Env): TelegramApprovalStore {
+  const stubFor = (id: string) => env.APPROVALS.get(env.APPROVALS.idFromName(id));
+  const stateUrl = "https://approval-state.internal/request";
+
+  return {
+    async get(id) {
+      const response = await stubFor(id).fetch(stateUrl);
+      if (response.status === 404) return undefined;
+      if (!response.ok) throw new Error(`Approval state read failed (${response.status})`);
+      return await response.json() as TelegramApprovalRecord;
+    },
+    async set(request) {
+      const response = await stubFor(request.id).fetch(stateUrl, {
+        method: "PUT",
+        body: JSON.stringify(request),
+        headers: { "content-type": "application/json" },
+      });
+      if (!response.ok) throw new Error(`Approval state write failed (${response.status})`);
+    },
+    async delete(id) {
+      const response = await stubFor(id).fetch(stateUrl, { method: "DELETE" });
+      if (!response.ok) throw new Error(`Approval state delete failed (${response.status})`);
+    },
+  };
+}
+
 async function handleApi(request: Request, env: Env): Promise<Response> {
   configure(env);
+  const store = approvalStore(env);
   const url = new URL(request.url);
 
   if (url.pathname === "/api/health" && request.method === "GET") {
@@ -66,6 +129,7 @@ async function handleApi(request: Request, env: Env): Promise<Response> {
       const accepted = await handleTelegramWebhook(
         update as Parameters<typeof handleTelegramWebhook>[0],
         request.headers.get("x-telegram-bot-api-secret-token") ?? undefined,
+        store,
       );
       return accepted ? new Response(null, { status: 200 }) : new Response(null, { status: 401 });
     } catch (error) {
@@ -107,6 +171,7 @@ async function handleApi(request: Request, env: Env): Promise<Response> {
           validity: plan.validity as string,
         },
         webhookUrl: webhookUrl(request, env),
+        store,
       });
       return json(approval, 202);
     } catch (error) {
@@ -117,7 +182,7 @@ async function handleApi(request: Request, env: Env): Promise<Response> {
 
   const approvalMatch = /^\/api\/telegram\/approval\/([^/]+)$/.exec(url.pathname);
   if (approvalMatch && request.method === "GET") {
-    const approval = getTelegramApproval(approvalMatch[1]);
+    const approval = await getTelegramApprovalFromStore(approvalMatch[1], store);
     return approval ? json(approval) : json({ error: "Approval request not found" }, 404);
   }
 

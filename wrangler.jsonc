@@ -4,6 +4,20 @@
   "main": "./worker/index.ts",
   "compatibility_date": "2026-12-19",
   "compatibility_flags": ["nodejs_compat"],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "APPROVALS",
+        "class_name": "ApprovalState"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["ApprovalState"]
+    }
+  ],
   "assets": {
     "directory": "./dist/public",
     "not_found_handling": "single-page-application",

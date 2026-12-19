@@ -10,7 +10,7 @@ type PlanDetails = {
   validity: string;
 };
 
-type ApprovalRequest = {
+export type TelegramApprovalRecord = {
   id: string;
   step: ApprovalStep;
   status: ApprovalStatus;
@@ -20,6 +20,14 @@ type ApprovalRequest = {
   plan: PlanDetails;
   messageId?: number;
   createdAt: number;
+};
+
+type ApprovalRequest = TelegramApprovalRecord;
+
+export type TelegramApprovalStore = {
+  get: (id: string) => Promise<TelegramApprovalRecord | undefined>;
+  set: (request: TelegramApprovalRecord) => Promise<void>;
+  delete: (id: string) => Promise<void>;
 };
 
 type TelegramResponse<T> = {
@@ -43,6 +51,19 @@ type TelegramUpdate = {
 const approvals = new Map<string, ApprovalRequest>();
 let registeredWebhookUrl = "";
 let runtimeConfig: Record<string, string | undefined> = {};
+
+const memoryApprovalStore: TelegramApprovalStore = {
+  async get(id) {
+    cleanupExpiredApprovals();
+    return approvals.get(id);
+  },
+  async set(request) {
+    approvals.set(request.id, request);
+  },
+  async delete(id) {
+    approvals.delete(id);
+  },
+};
 
 export function configureTelegramRuntime(config: Record<string, string | undefined>) {
   runtimeConfig = config;
@@ -122,12 +143,14 @@ export async function requestTelegramApproval(input: {
   bundleNumber?: string;
   plan: PlanDetails;
   webhookUrl?: string;
+  store?: TelegramApprovalStore;
 }) {
   if (!botToken() || !adminChatId()) {
     throw new Error("Telegram approval is not configured");
   }
   await ensureTelegramWebhook(input.webhookUrl);
   cleanupExpiredApprovals();
+  const approvalStore = input.store ?? memoryApprovalStore;
 
   const request: ApprovalRequest = {
     id: randomUUID(),
@@ -139,7 +162,7 @@ export async function requestTelegramApproval(input: {
     plan: input.plan,
     createdAt: Date.now(),
   };
-  approvals.set(request.id, request);
+  await approvalStore.set(request);
 
   try {
     const message = await telegramCall<{ message_id: number }>("sendMessage", {
@@ -157,8 +180,9 @@ export async function requestTelegramApproval(input: {
       },
     });
     request.messageId = message.message_id;
+    await approvalStore.set(request);
   } catch (error) {
-    approvals.delete(request.id);
+    await approvalStore.delete(request.id);
     throw error;
   }
 
@@ -172,7 +196,13 @@ export function getTelegramApproval(id: string) {
   return { requestId: request.id, status: request.status };
 }
 
-async function handleCallback(update: TelegramUpdate) {
+export async function getTelegramApprovalFromStore(id: string, store: TelegramApprovalStore) {
+  const request = await store.get(id);
+  if (!request) return undefined;
+  return { requestId: request.id, status: request.status };
+}
+
+async function handleCallback(update: TelegramUpdate, store: TelegramApprovalStore = memoryApprovalStore) {
   const callback = update.callback_query;
   const chat = callback?.message?.chat;
   const data = callback?.data;
@@ -195,7 +225,7 @@ async function handleCallback(update: TelegramUpdate) {
     return;
   }
   const action = match[1];
-  const request = approvals.get(match[2]);
+  const request = await store.get(match[2]);
   if (!request) {
     await telegramCall("answerCallbackQuery", {
       callback_query_id: callback.id,
@@ -216,6 +246,7 @@ async function handleCallback(update: TelegramUpdate) {
     : action === "wrong_bundle_id"
       ? "wrong_bundle_id"
       : "rejected";
+  await store.set(request);
   await telegramCall("answerCallbackQuery", {
     callback_query_id: callback.id,
     text: request.status === "approved"
@@ -244,10 +275,10 @@ function sameSecret(received: string | undefined, expected: string) {
     && timingSafeEqual(receivedBuffer, expectedBuffer);
 }
 
-export async function handleTelegramWebhook(update: TelegramUpdate, secretToken?: string) {
+export async function handleTelegramWebhook(update: TelegramUpdate, secretToken?: string, store?: TelegramApprovalStore) {
   if (!sameSecret(secretToken, webhookSecret())) return false;
   cleanupExpiredApprovals();
-  await handleCallback(update);
+  await handleCallback(update, store ?? memoryApprovalStore);
   return true;
 }
 
