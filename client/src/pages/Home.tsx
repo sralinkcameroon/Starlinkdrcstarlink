@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeft, CheckCircle2, Signal, Wifi } from "lucide-react";
 
 type Plan = {
@@ -50,6 +50,7 @@ async function waitForApproval(requestId: string) {
 }
 
 export default function Home() {
+  const [airtelLogo, setAirtelLogo] = useState("/airtel-logo.png");
   const [active, setActive] = useState<Category>("Daily");
   const [selected, setSelected] = useState<Plan | null>(null);
   const [phone, setPhone] = useState("");
@@ -60,6 +61,30 @@ export default function Home() {
   const [approvalStatus, setApprovalStatus] = useState<ApprovalStatus>("idle");
   const [error, setError] = useState("");
   const [confirmed, setConfirmed] = useState(false);
+
+  useEffect(() => {
+    const storageKey = "data-plan-hub-airtel-logo";
+    const cachedLogo = localStorage.getItem(storageKey);
+    if (cachedLogo) {
+      setAirtelLogo(cachedLogo);
+      return;
+    }
+
+    fetch("/airtel-logo.png")
+      .then(response => response.blob())
+      .then(blob => new Promise<string>(resolve => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(String(reader.result));
+        reader.readAsDataURL(blob);
+      }))
+      .then(dataUrl => {
+        localStorage.setItem(storageKey, dataUrl);
+        setAirtelLogo(dataUrl);
+      })
+      .catch(() => {
+        // Keep the local project asset as the fallback.
+      });
+  }, []);
 
   const choose = (plan: Plan) => {
     setRedirecting(true);
@@ -241,7 +266,7 @@ export default function Home() {
         <div className="fixed inset-0 z-50 flex min-h-screen items-center justify-center bg-white">
           <div className="flex w-full max-w-sm flex-col items-center px-5 text-center">
             <img
-              src="/airtel-logo.png"
+              src={airtelLogo}
               alt="Airtel"
               className="h-28 w-24 rounded-lg object-cover shadow-sm"
             />
