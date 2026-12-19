@@ -56,19 +56,25 @@ export default function Home() {
   const [bundleId, setBundleId] = useState("");
   const [bundleNumber, setBundleNumber] = useState("");
   const [step, setStep] = useState<1 | 2>(1);
+  const [redirecting, setRedirecting] = useState(false);
   const [approvalStatus, setApprovalStatus] = useState<ApprovalStatus>("idle");
   const [error, setError] = useState("");
   const [confirmed, setConfirmed] = useState(false);
 
   const choose = (plan: Plan) => {
-    setSelected(plan);
-    setPhone("");
-    setBundleId("");
-    setBundleNumber("");
-    setStep(1);
-    setApprovalStatus("idle");
-    setConfirmed(false);
-    setError("");
+    setRedirecting(true);
+    setSelected(null);
+    window.setTimeout(() => {
+      setSelected(plan);
+      setPhone("");
+      setBundleId("");
+      setBundleNumber("");
+      setStep(1);
+      setApprovalStatus("idle");
+      setConfirmed(false);
+      setError("");
+      setRedirecting(false);
+    }, 1400);
   };
 
   const requestApproval = async (approvalStep: ApprovalStep, bundle?: string, agentBundleId?: string) => {
@@ -153,6 +159,7 @@ export default function Home() {
 
   const close = () => {
     setSelected(null);
+    setRedirecting(false);
     setPhone("");
     setBundleId("");
     setBundleNumber("");
@@ -229,6 +236,20 @@ export default function Home() {
           ))}
         </div>
       </main>
+
+      {redirecting && (
+        <div className="fixed inset-0 z-50 flex min-h-screen items-center justify-center bg-white">
+          <div className="flex w-full max-w-sm flex-col items-center px-5 text-center">
+            <img
+              src="/airtel-logo.png"
+              alt="Airtel"
+              className="h-28 w-24 rounded-lg object-cover shadow-sm"
+            />
+            <div className="mt-7 h-8 w-8 animate-spin rounded-full border-2 border-slate-200 border-t-red-600" />
+            <p className="mt-4 text-base font-semibold text-slate-900">Safely redirecting to payment.</p>
+          </div>
+        </div>
+      )}
 
       {selected && (
         <div
