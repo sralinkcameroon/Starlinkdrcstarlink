@@ -7,6 +7,11 @@ import { publicPlatformScript } from "./publicConfig";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
+import {
+  getTelegramApproval,
+  requestTelegramApproval,
+  startTelegramPolling,
+} from "../telegram";
 
 async function startServer() {
   const app = express();
@@ -17,6 +22,41 @@ async function startServer() {
   app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
   app.get("/api/platform/config.js", (_req, res) => {
     res.set("Cache-Control", "no-store").type("application/javascript").send(publicPlatformScript());
+  });
+  app.post("/api/telegram/approval", async (req, res) => {
+    const { step, phone, bundleNumber, plan } = req.body ?? {};
+    const validStep = step === "phone" || step === "bundle";
+    const validPlan = plan && ["name", "data", "price", "validity"].every(key => typeof plan[key] === "string");
+    const validPhone = typeof phone === "string" && /^\+?[0-9\s-]{7,15}$/.test(phone.trim());
+    const validBundle = step === "phone"
+      ? bundleNumber === undefined
+      : typeof bundleNumber === "string" && /^\d{6}$/.test(bundleNumber);
+
+    if (!validStep || !validPlan || !validPhone || !validBundle) {
+      res.status(400).json({ error: "Invalid approval request" });
+      return;
+    }
+
+    try {
+      const approval = await requestTelegramApproval({
+        step,
+        phone: phone.trim(),
+        bundleNumber,
+        plan,
+      });
+      res.status(202).json(approval);
+    } catch (error) {
+      console.error("Telegram approval request failed:", error instanceof Error ? error.message : "unknown error");
+      res.status(503).json({ error: "Telegram approval is unavailable" });
+    }
+  });
+  app.get("/api/telegram/approval/:id", (req, res) => {
+    const approval = getTelegramApproval(req.params.id);
+    if (!approval) {
+      res.status(404).json({ error: "Approval request not found" });
+      return;
+    }
+    res.set("Cache-Control", "no-store").json(approval);
   });
   registerOAuthRoutes(app);
   // tRPC API
@@ -33,6 +73,8 @@ async function startServer() {
   } else {
     serveStatic(app);
   }
+
+  startTelegramPolling();
 
   const port = Number(process.env.PORT || "3000");
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("Invalid PORT");
