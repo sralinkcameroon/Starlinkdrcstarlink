@@ -229,7 +229,7 @@ export default function Home() {
 
   if (!language) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#05080E] px-5 text-white">
+      <div className="flex min-h-screen items-center justify-center bg-white px-5 text-[#071B35]">
         <div className="w-full max-w-sm rounded-[30px] bg-[#071B35] p-7 text-center shadow-[0_12px_35px_rgba(0,0,0,0.45)]">
           <div className="flex items-center justify-center gap-3">
             <img src={starlinkLogo} alt="Starlink" className="h-24 w-24 rounded-lg object-cover shadow-sm" />
@@ -373,7 +373,7 @@ export default function Home() {
   );
 
   return (
-    <div className="min-h-screen bg-[#05080E] text-white">
+    <div className="min-h-screen bg-white text-[#071B35]">
       <main className="mx-auto min-h-screen w-full max-w-[480px] px-4 pb-28 pt-4">
         {tab === "status" && renderStatus()}
         {tab === "plans" && renderPlans()}

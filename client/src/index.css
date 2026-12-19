@@ -53,8 +53,8 @@
   --chart-4: #071b35;
   --chart-5: #05080e;
   --radius: 0.65rem;
-  --background: #05080e;
-  --foreground: #ffffff;
+  --background: #ffffff;
+  --foreground: #071b35;
   --card: #071b35;
   --card-foreground: #ffffff;
   --popover: #071b35;
@@ -83,8 +83,8 @@
   --primary-foreground: #ffffff;
   --sidebar-primary: #168bdf;
   --sidebar-primary-foreground: #ffffff;
-  --background: #05080e;
-  --foreground: #ffffff;
+  --background: #ffffff;
+  --foreground: #071b35;
   --card: #071b35;
   --card-foreground: #ffffff;
   --popover: #071b35;
