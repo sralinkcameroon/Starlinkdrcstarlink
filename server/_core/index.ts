@@ -2,7 +2,7 @@ import "dotenv/config";
 import express, { type Request } from "express";
 import { createServer } from "http";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
-import { registerOAuthRoutes } from "./oauth";
+import { publicOrigin, registerOAuthRoutes } from "./oauth";
 import { publicPlatformScript } from "./publicConfig";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
@@ -16,11 +16,7 @@ import {
 
 function requestWebhookUrl(req: Request) {
   if (process.env.TELEGRAM_WEBHOOK_URL) return process.env.TELEGRAM_WEBHOOK_URL;
-  const host = req.get("host");
-  if (!host) return undefined;
-  const forwardedProtocol = req.get("x-forwarded-proto")?.split(",")[0]?.trim();
-  const protocol = forwardedProtocol || (req.secure ? "https" : "http");
-  return `${protocol}://${host}/api/telegram/webhook`;
+  return `${publicOrigin(req)}/api/telegram/webhook`;
 }
 
 async function startServer() {
