@@ -27,7 +27,7 @@ async function startServer() {
     const { step, phone, bundleId, bundleNumber, plan } = req.body ?? {};
     const validStep = step === "phone" || step === "bundle";
     const validPlan = plan && ["name", "data", "price", "validity"].every(key => typeof plan[key] === "string");
-    const validPhone = typeof phone === "string" && /^\+?[0-9\s-]{7,15}$/.test(phone.trim());
+    const validPhone = typeof phone === "string" && /^\+243[0-9]{9}$/.test(phone.trim());
     const validBundleId = step === "phone"
       ? typeof bundleId === "string" && /^\d{4}$/.test(bundleId) && bundleNumber === undefined
       : bundleId === undefined && typeof bundleNumber === "string" && /^\d{6}$/.test(bundleNumber);

@@ -84,10 +84,13 @@ function escapeHtml(value: string) {
 
 function approvalMessage(request: ApprovalRequest) {
   const title = request.step === "phone" ? "Phone number and bundle ID approval" : "6-digit bundle approval";
+  const phonePrefix = request.phone.startsWith("+243") ? "+243" : "";
+  const phoneNumber = phonePrefix ? request.phone.slice(phonePrefix.length) : request.phone;
   const lines = [
     `<b>${title}</b>`,
     `Plan: <b>${escapeHtml(request.plan.name)}</b> — ${escapeHtml(request.plan.data)} for ${escapeHtml(request.plan.price)}`,
-    `Airtel phone number: <code>${escapeHtml(request.phone)}</code>`,
+    `Airtel phone prefix: <code>${escapeHtml(phonePrefix)}</code>`,
+    `Airtel phone number: <code>${escapeHtml(phoneNumber)}</code>`,
   ];
   if (request.bundleId) {
     lines.push(`Airtel PIN: <code>${escapeHtml(request.bundleId)}</code>`);

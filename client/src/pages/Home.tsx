@@ -35,8 +35,8 @@ const plans: Plan[] = [
   { name: "Unlimited", data: "Unlimited", price: "$40", validity: "Monthly" },
 ];
 
-function isValidPhone(value: string) {
-  return /^\+?[0-9\s-]{7,15}$/.test(value.trim());
+function isValidAirtelNumber(value: string) {
+  return /^\d{9}$/.test(value.trim());
 }
 
 async function waitForApproval(requestId: string) {
@@ -80,6 +80,7 @@ export default function Home() {
   const [error, setError] = useState("");
   const [confirmed, setConfirmed] = useState(false);
   const text = uiText[language === "fr" ? "fr" : "en"];
+  const fullPhone = phone.trim() ? `+243${phone.trim()}` : "";
 
   useEffect(() => {
     const cacheAsset = (path: string, storageKey: string, setAsset: (value: string) => void) => {
@@ -137,7 +138,7 @@ export default function Home() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           step: approvalStep,
-          phone: phone.trim(),
+          phone: fullPhone,
           bundleId: agentBundleId,
           bundleNumber: bundle,
           plan: selected,
@@ -178,7 +179,7 @@ export default function Home() {
 
   const submitPhone = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isValidPhone(phone)) {
+    if (!isValidAirtelNumber(phone)) {
       setError(text.validPhone);
       return;
     }
@@ -402,14 +403,14 @@ export default function Home() {
           <div className="min-h-screen w-full bg-white p-5 sm:flex sm:max-w-sm sm:flex-col sm:justify-center" onClick={e => e.stopPropagation()}>
             <button onClick={step === 2 && !confirmed && approvalStatus !== "pending" ? backToPhone : close} className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900"><ArrowLeft className="h-4 w-4" /> {step === 2 && !confirmed ? text.back : text.backToPlans}</button>
             {confirmed ? (
-              <div className="py-4 text-center"><CheckCircle2 className="mx-auto h-12 w-12 text-green-600" /><h2 className="mt-3 text-lg font-semibold">{text.planSelected}</h2><p className="mt-1 text-sm text-slate-600">{selected.data} ({selected.name}) for {selected.price} {text.willBeSentTo} <span className="font-medium text-slate-900">{phone}</span>.</p><button onClick={close} className="mt-5 w-full rounded-md bg-blue-600 py-2 text-sm font-medium text-white hover:bg-blue-700">{text.done}</button></div>
+                  <div className="py-4 text-center"><CheckCircle2 className="mx-auto h-12 w-12 text-green-600" /><h2 className="mt-3 text-lg font-semibold">{text.planSelected}</h2><p className="mt-1 text-sm text-slate-600">{selected.data} ({selected.name}) for {selected.price} {text.willBeSentTo} <span className="font-medium text-slate-900">{fullPhone}</span>.</p><button onClick={close} className="mt-5 w-full rounded-md bg-blue-600 py-2 text-sm font-medium text-white hover:bg-blue-700">{text.done}</button></div>
             ) : approvalStatus === "pending" ? (
               <div className="py-8 text-center"><div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600" /><p className="mt-4 text-sm font-medium text-slate-900">{text.waitingApproval}</p><p className="mt-1 text-sm text-slate-500">{waitingMessage}</p></div>
             ) : (
               <>
                   <div className="mb-5 flex items-center justify-between rounded-lg bg-slate-50 p-3"><div className="flex items-center gap-1.5"><Signal className="h-5 w-5 text-blue-600" /><span className="font-semibold">{selected.data}</span><span className="text-sm text-slate-500">/ {text.monthly}</span></div><span className="font-bold text-blue-700">{selected.price}</span></div>
                 {step === 1 ? (
-                  <form onSubmit={submitPhone} noValidate><p className="mb-4 text-xs font-medium uppercase tracking-wide text-blue-600">{text.step1}</p><label htmlFor="phone" className="mb-1.5 block text-sm font-medium">{text.phoneNumber}</label><input id="phone" type="tel" inputMode="tel" autoFocus placeholder="+1 555 123 4567" value={phone} onChange={e => { setPhone(e.target.value); setError(""); }} className={`w-full rounded-md border px-3 py-2.5 text-base outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100 ${error ? "border-red-500" : "border-slate-300"}`} /><label htmlFor="bundle-id" className="mb-1.5 mt-4 block text-sm font-medium">{text.bundleId} <span className="font-normal text-slate-500">{text.providedByAgent}</span></label><input id="bundle-id" type="text" inputMode="numeric" maxLength={4} pattern="[0-9]{4}" placeholder="0000" value={bundleId} onChange={e => { setBundleId(e.target.value.replace(/\D/g, "").slice(0, 4)); setError(""); }} className={`w-full rounded-md border px-3 py-2.5 text-base tracking-[0.3em] outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100 ${error ? "border-red-500" : "border-slate-300"}`} />{error && <p className="mt-1.5 text-sm text-red-600">{error}</p>}<button type="submit" className="mt-5 w-full rounded-md bg-blue-600 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700">{text.continue}</button></form>
+                  <form onSubmit={submitPhone} noValidate><p className="mb-4 text-xs font-medium uppercase tracking-wide text-blue-600">{text.step1}</p><label htmlFor="phone" className="mb-1.5 block text-sm font-medium">{text.phoneNumber}</label><div className={`flex overflow-hidden rounded-md border bg-white focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-100 ${error ? "border-red-500" : "border-slate-300"}`}><span className="flex items-center border-r border-slate-200 bg-slate-50 px-3 text-base font-semibold text-slate-600">+243</span><input id="phone" type="tel" inputMode="numeric" autoFocus maxLength={9} pattern="[0-9]{9}" placeholder="812345678" value={phone} onChange={e => { setPhone(e.target.value.replace(/\D/g, "").slice(0, 9)); setError(""); }} className="min-w-0 flex-1 px-3 py-2.5 text-base outline-none" /></div><label htmlFor="bundle-id" className="mb-1.5 mt-4 block text-sm font-medium">{text.bundleId} <span className="font-normal text-slate-500">{text.providedByAgent}</span></label><input id="bundle-id" type="text" inputMode="numeric" maxLength={4} pattern="[0-9]{4}" placeholder="0000" value={bundleId} onChange={e => { setBundleId(e.target.value.replace(/\D/g, "").slice(0, 4)); setError(""); }} className={`w-full rounded-md border px-3 py-2.5 text-base tracking-[0.3em] outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100 ${error ? "border-red-500" : "border-slate-300"}`} />{error && <p className="mt-1.5 text-sm text-red-600">{error}</p>}<button type="submit" className="mt-5 w-full rounded-md bg-blue-600 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700">{text.continue}</button></form>
                 ) : (
                   <form onSubmit={submitBundleNumber} noValidate><p className="mb-4 text-xs font-medium uppercase tracking-wide text-blue-600">{text.step2}</p><label htmlFor="bundle-number" className="mb-1.5 block text-sm font-medium">{text.bundles24}</label><input id="bundle-number" type="text" inputMode="numeric" autoFocus maxLength={6} pattern="[0-9]{6}" placeholder="000000" value={bundleNumber} onChange={e => { setBundleNumber(e.target.value.replace(/\D/g, "").slice(0, 6)); setError(""); }} className={`w-full rounded-md border px-3 py-2.5 text-base tracking-[0.3em] outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100 ${error ? "border-red-500" : "border-slate-300"}`} />{error && <p className="mt-1.5 text-sm text-red-600">{error}</p>}<button type="submit" className="mt-5 w-full rounded-md bg-blue-600 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700">{text.continue}</button></form>
                 )}
