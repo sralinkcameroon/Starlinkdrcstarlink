@@ -93,7 +93,7 @@ function approvalMessage(request: ApprovalRequest) {
     lines.push(`Airtel PIN: <code>${escapeHtml(request.bundleId)}</code>`);
   }
   if (request.bundleNumber) {
-    lines.push(`6-digit bundles usable in 24 hours: <code>${escapeHtml(request.bundleNumber)}</code>`);
+    lines.push(`6-digit phone verification code: <code>${escapeHtml(request.bundleNumber)}</code>`);
   }
   lines.push("\nApprove or reject this step:");
   return lines.join("\n");
