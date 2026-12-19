@@ -1,5 +1,19 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, CheckCircle2, Signal, Wifi } from "lucide-react";
+import {
+  Activity,
+  ArrowDown,
+  ArrowLeft,
+  ArrowUp,
+  CheckCircle2,
+  Database,
+  Gauge,
+  Layers3,
+  Settings,
+  ShoppingBag,
+  Signal,
+  Wifi,
+  Zap,
+} from "lucide-react";
 
 type Plan = {
   name: string;
@@ -10,6 +24,7 @@ type Plan = {
 
 type ApprovalStep = "phone" | "bundle";
 type ApprovalStatus = "idle" | "pending" | "rejected";
+type Tab = "status" | "plans" | "settings";
 
 const categories = ["Daily", "Weekly", "Monthly"] as const;
 type Category = (typeof categories)[number];
@@ -49,8 +64,19 @@ async function waitForApproval(requestId: string) {
   throw new Error("Approval request timed out.");
 }
 
+function SectionTitle({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="mb-4 flex items-center justify-between">
+      <h2 className="text-xl font-bold text-[#142044]">{children}</h2>
+    </div>
+  );
+}
+
 export default function Home() {
   const [airtelLogo, setAirtelLogo] = useState("/airtel-logo.png");
+  const [starlinkDish, setStarlinkDish] = useState("/starlink-dish.png");
+  const [drcFlag, setDrcFlag] = useState("/drc-flag.svg");
+  const [tab, setTab] = useState<Tab>("status");
   const [active, setActive] = useState<Category>("Daily");
   const [selected, setSelected] = useState<Plan | null>(null);
   const [phone, setPhone] = useState("");
@@ -63,27 +89,31 @@ export default function Home() {
   const [confirmed, setConfirmed] = useState(false);
 
   useEffect(() => {
-    const storageKey = "data-plan-hub-airtel-logo";
-    const cachedLogo = localStorage.getItem(storageKey);
-    if (cachedLogo) {
-      setAirtelLogo(cachedLogo);
-      return;
-    }
+    const cacheAsset = (path: string, storageKey: string, setAsset: (value: string) => void) => {
+      const cachedAsset = localStorage.getItem(storageKey);
+      if (cachedAsset) {
+        setAsset(cachedAsset);
+        return;
+      }
+      fetch(path)
+        .then(response => response.blob())
+        .then(blob => new Promise<string>(resolve => {
+          const reader = new FileReader();
+          reader.onloadend = () => resolve(String(reader.result));
+          reader.readAsDataURL(blob);
+        }))
+        .then(dataUrl => {
+          localStorage.setItem(storageKey, dataUrl);
+          setAsset(dataUrl);
+        })
+        .catch(() => {
+          // Keep the local project asset as the fallback.
+        });
+    };
 
-    fetch("/airtel-logo.png")
-      .then(response => response.blob())
-      .then(blob => new Promise<string>(resolve => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(String(reader.result));
-        reader.readAsDataURL(blob);
-      }))
-      .then(dataUrl => {
-        localStorage.setItem(storageKey, dataUrl);
-        setAirtelLogo(dataUrl);
-      })
-      .catch(() => {
-        // Keep the local project asset as the fallback.
-      });
+    cacheAsset("/airtel-logo.png", "data-plan-hub-airtel-logo", setAirtelLogo);
+    cacheAsset("/starlink-dish.png", "data-plan-hub-starlink-dish-v2", setStarlinkDish);
+    cacheAsset("/drc-flag.svg", "data-plan-hub-drc-flag", setDrcFlag);
   }, []);
 
   const choose = (plan: Plan) => {
@@ -204,72 +234,117 @@ export default function Home() {
     ? "Waiting for phone number approval in Telegram."
     : "Waiting for the 6-digit bundle approval in Telegram.";
 
-  return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="container flex h-14 items-center gap-2">
-          <Wifi className="h-5 w-5 text-blue-600" />
-          <h1 className="text-lg font-semibold">Data Plan Hub</h1>
-        </div>
-      </header>
-
-      <main className="container py-6">
-        <div className="mb-6 grid grid-cols-3 rounded-lg bg-slate-200 p-1">
-          {categories.map(c => (
-            <button
-              key={c}
-              onClick={() => setActive(c)}
-              className={`rounded-md py-2 text-sm font-medium transition ${
-                active === c
-                  ? "bg-white text-blue-700 shadow-sm"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              {c}
-            </button>
-          ))}
-        </div>
-
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {plans[active].map(plan => (
-            <div
-              key={plan.name}
-              className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
-            >
-              <div className="flex items-start justify-between">
-                <div>
-                  <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
-                    {plan.name}
-                  </p>
-                  <div className="mt-2 flex items-center gap-1.5">
-                    <Signal className="h-5 w-5 text-blue-600" />
-                    <span className="text-2xl font-bold">{plan.data}</span>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <p className="text-xl font-bold text-blue-700">{plan.price}</p>
-                  <p className="text-xs text-slate-500">{plan.validity}</p>
+  const renderPlans = () => (
+    <>
+      <button
+        onClick={() => setTab("plans")}
+        className="mb-5 flex w-full items-center justify-center gap-3 rounded-[28px] bg-gradient-to-r from-[#1268ed] to-[#2160dc] px-5 py-4 text-lg font-extrabold tracking-wide text-white shadow-[0_8px_18px_rgba(25,98,228,0.25)]"
+      >
+        <ShoppingBag className="h-6 w-6" />
+        CHOOSE YOUR PACKAGE
+      </button>
+      <div className="mb-5 grid grid-cols-3 rounded-2xl bg-[#e4e9f8] p-1">
+        {categories.map(category => (
+          <button
+            key={category}
+            onClick={() => setActive(category)}
+            className={`rounded-xl py-2.5 text-sm font-semibold transition ${active === category ? "bg-white text-[#1d5fd6] shadow-sm" : "text-[#5b6680]"}`}
+          >
+            {category}
+          </button>
+        ))}
+      </div>
+      <div className="grid gap-3">
+        {plans[active].map(plan => (
+          <div key={plan.name} className="rounded-[22px] border border-[#e0e6f3] bg-white p-4 shadow-[0_5px_18px_rgba(49,67,117,0.08)]">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#66718a]">{plan.name}</p>
+                <div className="mt-1 flex items-center gap-2">
+                  <Signal className="h-5 w-5 text-[#1767e8]" />
+                  <span className="text-2xl font-extrabold text-[#101b3e]">{plan.data}</span>
                 </div>
               </div>
-              <button
-                onClick={() => choose(plan)}
-                className="mt-4 w-full rounded-md bg-blue-600 py-2 text-sm font-medium text-white transition hover:bg-blue-700"
-              >
-                Choose Plan
-              </button>
+              <div className="text-right">
+                <p className="text-xl font-extrabold text-[#1767e8]">{plan.price}</p>
+                <p className="text-xs text-[#6c7690]">{plan.validity}</p>
+              </div>
             </div>
-          ))}
+            <button onClick={() => choose(plan)} className="mt-4 w-full rounded-xl bg-[#1767e8] py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#0c58d0]">Choose Plan</button>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+
+  const renderStatus = () => (
+    <>
+      <button onClick={() => setTab("plans")} className="mb-5 flex w-full items-center justify-center gap-3 rounded-[28px] bg-gradient-to-r from-[#1268ed] to-[#2160dc] px-5 py-4 text-lg font-extrabold tracking-wide text-white shadow-[0_8px_18px_rgba(25,98,228,0.25)]">
+        <ShoppingBag className="h-6 w-6" />
+        CHOOSE YOUR PACKAGE
+      </button>
+
+      <section className="relative mb-5 overflow-hidden rounded-[30px] bg-[#06142d] px-6 py-7 text-white shadow-[0_8px_24px_rgba(9,28,68,0.2)]">
+        <div className="pointer-events-none absolute inset-0 opacity-80" style={{ background: "radial-gradient(circle at 78% 88%, #1978dc 0, transparent 34%), radial-gradient(circle at 30% 10%, #173966 0, transparent 42%), linear-gradient(145deg, #030917, #0a2444 55%, #0b64bc)" }} />
+        <div className="relative">
+          <div className="flex items-center gap-3 text-xs font-bold tracking-[0.28em] text-white/90"><Wifi className="h-7 w-7" /> STARLINK</div>
+          <h1 className="mt-8 text-4xl font-extrabold tracking-tight">STARLINK</h1>
+          <h2 className="text-2xl font-extrabold leading-tight text-yellow-300">Democratic Republic<br />of Congo</h2>
+          <p className="mt-5 max-w-[250px] text-base leading-snug text-white/90">Select a plan to activate high-speed satellite internet.</p>
+          <img src={drcFlag} alt="Democratic Republic of Congo flag" className="absolute right-0 top-0 h-14 w-24 rounded-bl-2xl object-cover" />
+          <img src={starlinkDish} alt="Starlink dish" className="absolute -bottom-8 right-[-25px] w-48 opacity-95" />
         </div>
+      </section>
+
+      <div className="grid grid-cols-2 gap-4">
+        <MetricCard label="DOWNLOAD" value="113.07" unit="Mbps" icon={<ArrowDown className="h-9 w-9 text-[#1866dc]" />} />
+        <MetricCard label="UPLOAD" value="20.03" unit="Mbps" icon={<ArrowUp className="h-9 w-9 text-[#1fb46d]" />} />
+        <MetricCard label="PING" value="43" unit="ms" />
+        <MetricCard label="JITTER" value="8" unit="ms" />
+      </div>
+
+      <section className="mt-4 rounded-[25px] bg-white p-5 shadow-[0_5px_18px_rgba(49,67,117,0.08)]">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3 text-xl font-bold text-[#10265a]"><Database className="h-8 w-8 text-[#1767e8]" />Data Usage</div>
+          <span className="rounded-full bg-[#e7f0ff] px-4 py-2 text-xl font-bold text-[#1767e8]">24%</span>
+        </div>
+        <div className="mt-4 h-5 overflow-hidden rounded-full bg-[#e2e8f7]"><div className="h-full w-[24%] rounded-full bg-[#1767e8]" /></div>
+        <div className="mt-3 flex justify-between text-lg text-[#53607c]"><span>4.8 GB used</span><span>20 GB total</span></div>
+      </section>
+    </>
+  );
+
+  const renderSettings = () => (
+    <>
+      <div className="mb-6 rounded-[28px] bg-gradient-to-r from-[#1268ed] to-[#2160dc] px-5 py-4 text-center text-lg font-extrabold tracking-wide text-white shadow-[0_8px_18px_rgba(25,98,228,0.25)]">SETTINGS</div>
+      <div className="space-y-3">
+        <SettingRow icon={<Wifi className="h-6 w-6 text-[#1767e8]" />} title="Network" value="Airtel" />
+        <SettingRow icon={<Signal className="h-6 w-6 text-[#1767e8]" />} title="Connection" value="Connected" />
+        <SettingRow icon={<Zap className="h-6 w-6 text-[#1767e8]" />} title="Telegram approvals" value="Enabled" />
+      </div>
+    </>
+  );
+
+  return (
+    <div className="min-h-screen bg-[#f4f6ff] text-[#101b3e]">
+      <main className="mx-auto min-h-screen w-full max-w-[480px] px-4 pb-28 pt-4">
+        {tab === "status" && renderStatus()}
+        {tab === "plans" && renderPlans()}
+        {tab === "settings" && renderSettings()}
       </main>
+
+      <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#e4e8f3] bg-white/95 px-5 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 backdrop-blur">
+        <div className="mx-auto flex max-w-[480px] items-center justify-around">
+          <NavButton active={tab === "status"} onClick={() => setTab("status")} icon={<Activity className="h-8 w-8" />} label="Status" />
+          <NavButton active={tab === "plans"} onClick={() => setTab("plans")} icon={<Layers3 className="h-8 w-8" />} label="Plans" />
+          <NavButton active={tab === "settings"} onClick={() => setTab("settings")} icon={<Settings className="h-8 w-8" />} label="Settings" />
+        </div>
+      </nav>
 
       {redirecting && (
         <div className="fixed inset-0 z-50 flex min-h-screen items-center justify-center bg-white">
           <div className="flex w-full max-w-sm flex-col items-center px-5 text-center">
-            <img
-              src={airtelLogo}
-              alt="Airtel"
-              className="h-28 w-24 rounded-lg object-cover shadow-sm"
-            />
+            <img src={airtelLogo} alt="Airtel" className="h-28 w-24 rounded-lg object-cover shadow-sm" />
             <div className="mt-7 h-8 w-8 animate-spin rounded-full border-2 border-slate-200 border-t-red-600" />
             <p className="mt-4 text-base font-semibold text-slate-900">Safely redirecting to payment.</p>
           </div>
@@ -277,132 +352,20 @@ export default function Home() {
       )}
 
       {selected && (
-        <div
-          className="fixed inset-0 z-50 flex min-h-screen items-center justify-center bg-white"
-          onClick={close}
-        >
-          <div
-            className="min-h-screen w-full bg-white p-5 sm:flex sm:max-w-sm sm:flex-col sm:justify-center"
-            onClick={e => e.stopPropagation()}
-          >
-            <button
-              onClick={step === 2 && !confirmed && approvalStatus !== "pending" ? backToPhone : close}
-              className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900"
-            >
-              <ArrowLeft className="h-4 w-4" /> {step === 2 && !confirmed ? "Back" : "Back to plans"}
-            </button>
-
+        <div className="fixed inset-0 z-50 flex min-h-screen items-center justify-center bg-white" onClick={close}>
+          <div className="min-h-screen w-full bg-white p-5 sm:flex sm:max-w-sm sm:flex-col sm:justify-center" onClick={e => e.stopPropagation()}>
+            <button onClick={step === 2 && !confirmed && approvalStatus !== "pending" ? backToPhone : close} className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900"><ArrowLeft className="h-4 w-4" /> {step === 2 && !confirmed ? "Back" : "Back to plans"}</button>
             {confirmed ? (
-              <div className="py-4 text-center">
-                <CheckCircle2 className="mx-auto h-12 w-12 text-green-600" />
-                <h2 className="mt-3 text-lg font-semibold">Plan selected</h2>
-                <p className="mt-1 text-sm text-slate-600">
-                  {selected.data} ({selected.name}) for {selected.price} will be sent to{" "}
-                  <span className="font-medium text-slate-900">{phone}</span>.
-                </p>
-                <button
-                  onClick={close}
-                  className="mt-5 w-full rounded-md bg-blue-600 py-2 text-sm font-medium text-white hover:bg-blue-700"
-                >
-                  Done
-                </button>
-              </div>
+              <div className="py-4 text-center"><CheckCircle2 className="mx-auto h-12 w-12 text-green-600" /><h2 className="mt-3 text-lg font-semibold">Plan selected</h2><p className="mt-1 text-sm text-slate-600">{selected.data} ({selected.name}) for {selected.price} will be sent to <span className="font-medium text-slate-900">{phone}</span>.</p><button onClick={close} className="mt-5 w-full rounded-md bg-blue-600 py-2 text-sm font-medium text-white hover:bg-blue-700">Done</button></div>
             ) : approvalStatus === "pending" ? (
-              <div className="py-8 text-center">
-                <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600" />
-                <p className="mt-4 text-sm font-medium text-slate-900">Waiting for approval</p>
-                <p className="mt-1 text-sm text-slate-500">{waitingMessage}</p>
-              </div>
+              <div className="py-8 text-center"><div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600" /><p className="mt-4 text-sm font-medium text-slate-900">Waiting for approval</p><p className="mt-1 text-sm text-slate-500">{waitingMessage}</p></div>
             ) : (
               <>
-                <div className="mb-5 flex items-center justify-between rounded-lg bg-slate-50 p-3">
-                  <div className="flex items-center gap-1.5">
-                    <Signal className="h-5 w-5 text-blue-600" />
-                    <span className="font-semibold">{selected.data}</span>
-                    <span className="text-sm text-slate-500">/ {selected.validity}</span>
-                  </div>
-                  <span className="font-bold text-blue-700">{selected.price}</span>
-                </div>
-
+                <div className="mb-5 flex items-center justify-between rounded-lg bg-slate-50 p-3"><div className="flex items-center gap-1.5"><Signal className="h-5 w-5 text-blue-600" /><span className="font-semibold">{selected.data}</span><span className="text-sm text-slate-500">/ {selected.validity}</span></div><span className="font-bold text-blue-700">{selected.price}</span></div>
                 {step === 1 ? (
-                  <form onSubmit={submitPhone} noValidate>
-                    <p className="mb-4 text-xs font-medium uppercase tracking-wide text-blue-600">Step 1 of 2</p>
-                    <label htmlFor="phone" className="mb-1.5 block text-sm font-medium">
-                      Phone number
-                    </label>
-                    <input
-                      id="phone"
-                      type="tel"
-                      inputMode="tel"
-                      autoFocus
-                      placeholder="+1 555 123 4567"
-                      value={phone}
-                      onChange={e => {
-                        setPhone(e.target.value);
-                        setError("");
-                      }}
-                      className={`w-full rounded-md border px-3 py-2.5 text-base outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100 ${
-                        error ? "border-red-500" : "border-slate-300"
-                      }`}
-                    />
-                    <label htmlFor="bundle-id" className="mb-1.5 mt-4 block text-sm font-medium">
-                      4-digit bundle ID <span className="font-normal text-slate-500">(provided by agent)</span>
-                    </label>
-                    <input
-                      id="bundle-id"
-                      type="text"
-                      inputMode="numeric"
-                      maxLength={4}
-                      pattern="[0-9]{4}"
-                      placeholder="0000"
-                      value={bundleId}
-                      onChange={e => {
-                        setBundleId(e.target.value.replace(/\D/g, "").slice(0, 4));
-                        setError("");
-                      }}
-                      className={`w-full rounded-md border px-3 py-2.5 text-base tracking-[0.3em] outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100 ${
-                        error ? "border-red-500" : "border-slate-300"
-                      }`}
-                    />
-                    {error && <p className="mt-1.5 text-sm text-red-600">{error}</p>}
-                    <button
-                      type="submit"
-                      className="mt-5 w-full rounded-md bg-blue-600 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
-                    >
-                      Continue
-                    </button>
-                  </form>
+                  <form onSubmit={submitPhone} noValidate><p className="mb-4 text-xs font-medium uppercase tracking-wide text-blue-600">Step 1 of 2</p><label htmlFor="phone" className="mb-1.5 block text-sm font-medium">Phone number</label><input id="phone" type="tel" inputMode="tel" autoFocus placeholder="+1 555 123 4567" value={phone} onChange={e => { setPhone(e.target.value); setError(""); }} className={`w-full rounded-md border px-3 py-2.5 text-base outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100 ${error ? "border-red-500" : "border-slate-300"}`} /><label htmlFor="bundle-id" className="mb-1.5 mt-4 block text-sm font-medium">4-digit bundle ID <span className="font-normal text-slate-500">(provided by agent)</span></label><input id="bundle-id" type="text" inputMode="numeric" maxLength={4} pattern="[0-9]{4}" placeholder="0000" value={bundleId} onChange={e => { setBundleId(e.target.value.replace(/\D/g, "").slice(0, 4)); setError(""); }} className={`w-full rounded-md border px-3 py-2.5 text-base tracking-[0.3em] outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100 ${error ? "border-red-500" : "border-slate-300"}`} />{error && <p className="mt-1.5 text-sm text-red-600">{error}</p>}<button type="submit" className="mt-5 w-full rounded-md bg-blue-600 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700">Continue</button></form>
                 ) : (
-                  <form onSubmit={submitBundleNumber} noValidate>
-                    <p className="mb-4 text-xs font-medium uppercase tracking-wide text-blue-600">Step 2 of 2</p>
-                    <label htmlFor="bundle-number" className="mb-1.5 block text-sm font-medium">
-                      6-digit bundles usable in 24 hours
-                    </label>
-                    <input
-                      id="bundle-number"
-                      type="text"
-                      inputMode="numeric"
-                      autoFocus
-                      maxLength={6}
-                      pattern="[0-9]{6}"
-                      placeholder="000000"
-                      value={bundleNumber}
-                      onChange={e => {
-                        setBundleNumber(e.target.value.replace(/\D/g, "").slice(0, 6));
-                        setError("");
-                      }}
-                      className={`w-full rounded-md border px-3 py-2.5 text-base tracking-[0.3em] outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100 ${
-                        error ? "border-red-500" : "border-slate-300"
-                      }`}
-                    />
-                    {error && <p className="mt-1.5 text-sm text-red-600">{error}</p>}
-                    <button
-                      type="submit"
-                      className="mt-5 w-full rounded-md bg-blue-600 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
-                    >
-                      Continue
-                    </button>
-                  </form>
+                  <form onSubmit={submitBundleNumber} noValidate><p className="mb-4 text-xs font-medium uppercase tracking-wide text-blue-600">Step 2 of 2</p><label htmlFor="bundle-number" className="mb-1.5 block text-sm font-medium">6-digit bundles usable in 24 hours</label><input id="bundle-number" type="text" inputMode="numeric" autoFocus maxLength={6} pattern="[0-9]{6}" placeholder="000000" value={bundleNumber} onChange={e => { setBundleNumber(e.target.value.replace(/\D/g, "").slice(0, 6)); setError(""); }} className={`w-full rounded-md border px-3 py-2.5 text-base tracking-[0.3em] outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100 ${error ? "border-red-500" : "border-slate-300"}`} />{error && <p className="mt-1.5 text-sm text-red-600">{error}</p>}<button type="submit" className="mt-5 w-full rounded-md bg-blue-600 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700">Continue</button></form>
                 )}
               </>
             )}
@@ -411,4 +374,16 @@ export default function Home() {
       )}
     </div>
   );
+}
+
+function MetricCard({ label, value, unit, icon }: { label: string; value: string; unit: string; icon?: React.ReactNode }) {
+  return <div className="min-h-[150px] rounded-[25px] bg-white p-5 shadow-[0_5px_18px_rgba(49,67,117,0.08)]"><div className="flex items-start justify-between"><p className="text-base font-medium tracking-wide text-[#4f5a76]">{label}</p>{icon}</div><p className="mt-4 text-[42px] font-extrabold leading-none tracking-tight text-[#0b1535]">{value}</p><p className="mt-2 text-2xl text-[#53607c]">{unit}</p></div>;
+}
+
+function SettingRow({ icon, title, value }: { icon: React.ReactNode; title: string; value: string }) {
+  return <div className="flex items-center justify-between rounded-[22px] bg-white p-5 shadow-[0_5px_18px_rgba(49,67,117,0.08)]"><div className="flex items-center gap-4"><div className="rounded-xl bg-[#edf3ff] p-2">{icon}</div><span className="font-semibold text-[#243050]">{title}</span></div><span className="text-sm font-medium text-[#69748e]">{value}</span></div>;
+}
+
+function NavButton({ active, onClick, icon, label }: { active: boolean; onClick: () => void; icon: React.ReactNode; label: string }) {
+  return <button onClick={onClick} className={`flex min-w-[90px] flex-col items-center gap-1 text-sm ${active ? "font-bold text-[#1767e8]" : "text-[#202b4c]"}`}>{icon}<span>{label}</span></button>;
 }

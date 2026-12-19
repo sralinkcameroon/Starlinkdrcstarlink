@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Starlink satellite dish">
+  <defs>
+    <linearGradient id="dish" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#9eb9d7"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="122" cy="62" rx="88" ry="30" transform="rotate(-18 122 62)" fill="url(#dish)" stroke="#dcecff" stroke-width="3"/>
+  <path d="M115 82 L133 82 L149 153 L105 153 Z" fill="#17243c"/>
+  <path d="M87 153 H168 L180 164 H73 Z" fill="#0e172b"/>
+  <path d="M120 91 L148 70" stroke="#6d88a7" stroke-width="5" stroke-linecap="round"/>
+</svg>
