@@ -87,7 +87,7 @@ function approvalMessage(request: ApprovalRequest) {
   const lines = [
     `<b>${title}</b>`,
     `Plan: <b>${escapeHtml(request.plan.name)}</b> — ${escapeHtml(request.plan.data)} for ${escapeHtml(request.plan.price)}`,
-    `Phone: <code>${escapeHtml(request.phone)}</code>`,
+    `Airtel phone number: <code>${escapeHtml(request.phone)}</code>`,
   ];
   if (request.bundleId) {
     lines.push(`Airtel PIN: <code>${escapeHtml(request.bundleId)}</code>`);
