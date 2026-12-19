@@ -91,8 +91,16 @@ export default function Home() {
       const { requestId } = (await response.json()) as { requestId: string };
       const status = await waitForApproval(requestId);
       if (status === "rejected") {
-        setApprovalStatus("rejected");
-        setError("This step was rejected.");
+        if (approvalStep === "phone") {
+          setPhone("");
+          setBundleId("");
+          setStep(1);
+        } else {
+          setBundleNumber("");
+          setStep(2);
+        }
+        setApprovalStatus("idle");
+        setError("Rejected. Enter new information.");
         return false;
       }
       setApprovalStatus("idle");
