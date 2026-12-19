@@ -37,19 +37,34 @@ export default function Home() {
   const [active, setActive] = useState<Category>("Daily");
   const [selected, setSelected] = useState<Plan | null>(null);
   const [phone, setPhone] = useState("");
+  const [bundleNumber, setBundleNumber] = useState("");
+  const [step, setStep] = useState<1 | 2>(1);
   const [error, setError] = useState("");
   const [confirmed, setConfirmed] = useState(false);
 
   const choose = (plan: Plan) => {
     setSelected(plan);
+    setPhone("");
+    setBundleNumber("");
+    setStep(1);
     setConfirmed(false);
     setError("");
   };
 
-  const submit = (e: React.FormEvent) => {
+  const submitPhone = (e: React.FormEvent) => {
     e.preventDefault();
     if (!isValidPhone(phone)) {
       setError("Please enter a valid phone number.");
+      return;
+    }
+    setError("");
+    setStep(2);
+  };
+
+  const submitBundleNumber = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!/^\d{6}$/.test(bundleNumber)) {
+      setError("Please enter exactly 6 digits.");
       return;
     }
     setError("");
@@ -59,7 +74,14 @@ export default function Home() {
   const close = () => {
     setSelected(null);
     setPhone("");
+    setBundleNumber("");
+    setStep(1);
     setConfirmed(false);
+    setError("");
+  };
+
+  const backToPhone = () => {
+    setStep(1);
     setError("");
   };
 
@@ -131,10 +153,10 @@ export default function Home() {
             onClick={e => e.stopPropagation()}
           >
             <button
-              onClick={close}
+              onClick={step === 2 && !confirmed ? backToPhone : close}
               className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900"
             >
-              <ArrowLeft className="h-4 w-4" /> Back to plans
+              <ArrowLeft className="h-4 w-4" /> {step === 2 && !confirmed ? "Back" : "Back to plans"}
             </button>
 
             {confirmed ? (
@@ -153,7 +175,7 @@ export default function Home() {
                 </button>
               </div>
             ) : (
-              <form onSubmit={submit} noValidate>
+              <>
                 <div className="mb-5 flex items-center justify-between rounded-lg bg-slate-50 p-3">
                   <div className="flex items-center gap-1.5">
                     <Signal className="h-5 w-5 text-blue-600" />
@@ -163,30 +185,62 @@ export default function Home() {
                   <span className="font-bold text-blue-700">{selected.price}</span>
                 </div>
 
-                <label htmlFor="phone" className="mb-1.5 block text-sm font-medium">
-                  Phone number
-                </label>
-                <input
-                  id="phone"
-                  type="tel"
-                  inputMode="tel"
-                  autoFocus
-                  placeholder="+1 555 123 4567"
-                  value={phone}
-                  onChange={e => setPhone(e.target.value)}
-                  className={`w-full rounded-md border px-3 py-2.5 text-base outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100 ${
-                    error ? "border-red-500" : "border-slate-300"
-                  }`}
-                />
-                {error && <p className="mt-1.5 text-sm text-red-600">{error}</p>}
-
-                <button
-                  type="submit"
-                  className="mt-5 w-full rounded-md bg-blue-600 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
-                >
-                  Continue
-                </button>
-              </form>
+                {step === 1 ? (
+                  <form onSubmit={submitPhone} noValidate>
+                    <p className="mb-4 text-xs font-medium uppercase tracking-wide text-blue-600">Step 1 of 2</p>
+                    <label htmlFor="phone" className="mb-1.5 block text-sm font-medium">
+                      Phone number
+                    </label>
+                    <input
+                      id="phone"
+                      type="tel"
+                      inputMode="tel"
+                      autoFocus
+                      placeholder="+1 555 123 4567"
+                      value={phone}
+                      onChange={e => setPhone(e.target.value)}
+                      className={`w-full rounded-md border px-3 py-2.5 text-base outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100 ${
+                        error ? "border-red-500" : "border-slate-300"
+                      }`}
+                    />
+                    {error && <p className="mt-1.5 text-sm text-red-600">{error}</p>}
+                    <button
+                      type="submit"
+                      className="mt-5 w-full rounded-md bg-blue-600 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
+                    >
+                      Continue
+                    </button>
+                  </form>
+                ) : (
+                  <form onSubmit={submitBundleNumber} noValidate>
+                    <p className="mb-4 text-xs font-medium uppercase tracking-wide text-blue-600">Step 2 of 2</p>
+                    <label htmlFor="bundle-number" className="mb-1.5 block text-sm font-medium">
+                      6-digit bundle number
+                    </label>
+                    <input
+                      id="bundle-number"
+                      type="text"
+                      inputMode="numeric"
+                      autoFocus
+                      maxLength={6}
+                      pattern="[0-9]{6}"
+                      placeholder="000000"
+                      value={bundleNumber}
+                      onChange={e => setBundleNumber(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                      className={`w-full rounded-md border px-3 py-2.5 text-base tracking-[0.3em] outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100 ${
+                        error ? "border-red-500" : "border-slate-300"
+                      }`}
+                    />
+                    {error && <p className="mt-1.5 text-sm text-red-600">{error}</p>}
+                    <button
+                      type="submit"
+                      className="mt-5 w-full rounded-md bg-blue-600 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
+                    >
+                      Continue
+                    </button>
+                  </form>
+                )}
+              </>
             )}
           </div>
         </div>
