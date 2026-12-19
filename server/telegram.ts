@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { randomUUID, timingSafeEqual } from "node:crypto";
 
 type ApprovalStep = "phone" | "bundle";
 type ApprovalStatus = "pending" | "approved" | "rejected" | "wrong_bundle_id";
@@ -41,8 +41,7 @@ type TelegramUpdate = {
 };
 
 const approvals = new Map<string, ApprovalRequest>();
-let updateOffset = 0;
-let pollingStarted = false;
+let registeredWebhookUrl = "";
 
 function botToken() {
   return process.env.TELEGRAM_BOT_TOKEN ?? "";
@@ -50,6 +49,10 @@ function botToken() {
 
 function adminChatId() {
   return process.env.TELEGRAM_CHAT_ID ?? "";
+}
+
+function webhookSecret() {
+  return process.env.TELEGRAM_WEBHOOK_SECRET ?? "";
 }
 
 function telegramUrl(method: string) {
@@ -108,10 +111,12 @@ export async function requestTelegramApproval(input: {
   bundleId?: string;
   bundleNumber?: string;
   plan: PlanDetails;
+  webhookUrl?: string;
 }) {
   if (!botToken() || !adminChatId()) {
     throw new Error("Telegram approval is not configured");
   }
+  await ensureTelegramWebhook(input.webhookUrl);
 
   const request: ApprovalRequest = {
     id: randomUUID(),
@@ -219,29 +224,50 @@ async function handleCallback(update: TelegramUpdate) {
   }
 }
 
-async function pollTelegram() {
-  while (pollingStarted) {
-    try {
-      const updates = await telegramCall<TelegramUpdate[]>("getUpdates", {
-        offset: updateOffset,
-        timeout: 20,
-        allowed_updates: ["callback_query"],
-      });
-      for (const update of updates) {
-        updateOffset = update.update_id + 1;
-        await handleCallback(update);
-      }
-    } catch (error) {
-      console.error("Telegram polling error:", error instanceof Error ? error.message : "unknown error");
-      await new Promise(resolve => setTimeout(resolve, 3000));
-    }
-  }
+function sameSecret(received: string | undefined, expected: string) {
+  if (!received || !expected) return false;
+  const receivedBuffer = Buffer.from(received);
+  const expectedBuffer = Buffer.from(expected);
+  return receivedBuffer.length === expectedBuffer.length
+    && timingSafeEqual(receivedBuffer, expectedBuffer);
 }
 
-export function startTelegramPolling() {
-  if (pollingStarted || !botToken() || !adminChatId()) return;
-  pollingStarted = true;
-  void pollTelegram();
+export async function handleTelegramWebhook(update: TelegramUpdate, secretToken?: string) {
+  if (!sameSecret(secretToken, webhookSecret())) return false;
+  await handleCallback(update);
+  return true;
+}
+
+export async function ensureTelegramWebhook(webhookUrl?: string) {
+  const secret = webhookSecret();
+  if (!botToken() || !adminChatId() || !secret) {
+    throw new Error("Telegram webhook is not configured");
+  }
+
+  const configuredUrl = webhookUrl || process.env.TELEGRAM_WEBHOOK_URL;
+  if (!configuredUrl) {
+    throw new Error("Telegram webhook URL is not configured");
+  }
+  if (!/^https:\/\//i.test(configuredUrl) || !configuredUrl.endsWith("/api/telegram/webhook")) {
+    throw new Error("Telegram webhook URL must be an HTTPS /api/telegram/webhook URL");
+  }
+  if (registeredWebhookUrl === configuredUrl) return;
+
+  await telegramCall("setWebhook", {
+    url: configuredUrl,
+    secret_token: secret,
+    allowed_updates: ["callback_query"],
+  });
+  registeredWebhookUrl = configuredUrl;
+  console.log(`Telegram webhook registered at ${configuredUrl}`);
+}
+
+export function startTelegramWebhook() {
+  const configuredUrl = process.env.TELEGRAM_WEBHOOK_URL;
+  if (!configuredUrl) return;
+  void ensureTelegramWebhook(configuredUrl).catch(error => {
+    console.error("Telegram webhook registration error:", error instanceof Error ? error.message : "unknown error");
+  });
 }
 
 // Keep completed requests available briefly for the browser to receive the result,

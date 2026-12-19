@@ -1,5 +1,5 @@
 import "dotenv/config";
-import express from "express";
+import express, { type Request } from "express";
 import { createServer } from "http";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerOAuthRoutes } from "./oauth";
@@ -8,10 +8,20 @@ import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
 import {
+  handleTelegramWebhook,
   getTelegramApproval,
   requestTelegramApproval,
-  startTelegramPolling,
+  startTelegramWebhook,
 } from "../telegram";
+
+function requestWebhookUrl(req: Request) {
+  if (process.env.TELEGRAM_WEBHOOK_URL) return process.env.TELEGRAM_WEBHOOK_URL;
+  const host = req.get("host");
+  if (!host) return undefined;
+  const forwardedProtocol = req.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  const protocol = forwardedProtocol || (req.secure ? "https" : "http");
+  return `${protocol}://${host}/api/telegram/webhook`;
+}
 
 async function startServer() {
   const app = express();
@@ -22,6 +32,20 @@ async function startServer() {
   app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
   app.get("/api/platform/config.js", (_req, res) => {
     res.set("Cache-Control", "no-store").type("application/javascript").send(publicPlatformScript());
+  });
+  app.post("/api/telegram/webhook", async (req, res) => {
+    const accepted = await handleTelegramWebhook(
+      req.body as Parameters<typeof handleTelegramWebhook>[0],
+      req.get("x-telegram-bot-api-secret-token"),
+    ).catch(error => {
+      console.error("Telegram webhook handling error:", error instanceof Error ? error.message : "unknown error");
+      return false;
+    });
+    if (!accepted) {
+      res.status(401).end();
+      return;
+    }
+    res.status(200).end();
   });
   app.post("/api/telegram/approval", async (req, res) => {
     const { step, phone, bundleId, bundleNumber, plan } = req.body ?? {};
@@ -44,6 +68,7 @@ async function startServer() {
         bundleId,
         bundleNumber,
         plan,
+        webhookUrl: requestWebhookUrl(req),
       });
       res.status(202).json(approval);
     } catch (error) {
@@ -75,7 +100,7 @@ async function startServer() {
     serveStatic(app);
   }
 
-  startTelegramPolling();
+  startTelegramWebhook();
 
   const port = Number(process.env.PORT || "3000");
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("Invalid PORT");
