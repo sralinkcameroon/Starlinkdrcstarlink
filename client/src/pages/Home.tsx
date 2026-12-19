@@ -51,6 +51,7 @@ export default function Home() {
   const [active, setActive] = useState<Category>("Daily");
   const [selected, setSelected] = useState<Plan | null>(null);
   const [phone, setPhone] = useState("");
+  const [bundleId, setBundleId] = useState("");
   const [bundleNumber, setBundleNumber] = useState("");
   const [step, setStep] = useState<1 | 2>(1);
   const [approvalStatus, setApprovalStatus] = useState<ApprovalStatus>("idle");
@@ -60,6 +61,7 @@ export default function Home() {
   const choose = (plan: Plan) => {
     setSelected(plan);
     setPhone("");
+    setBundleId("");
     setBundleNumber("");
     setStep(1);
     setApprovalStatus("idle");
@@ -67,7 +69,7 @@ export default function Home() {
     setError("");
   };
 
-  const requestApproval = async (approvalStep: ApprovalStep, bundle?: string) => {
+  const requestApproval = async (approvalStep: ApprovalStep, bundle?: string, agentBundleId?: string) => {
     if (!selected) return false;
     setApprovalStatus("pending");
     setError("");
@@ -79,6 +81,7 @@ export default function Home() {
         body: JSON.stringify({
           step: approvalStep,
           phone: phone.trim(),
+          bundleId: agentBundleId,
           bundleNumber: bundle,
           plan: selected,
         }),
@@ -107,7 +110,11 @@ export default function Home() {
       setError("Please enter a valid phone number.");
       return;
     }
-    const approved = await requestApproval("phone");
+    if (!/^\d{4}$/.test(bundleId)) {
+      setError("Please enter the 4-digit bundle ID provided by the agent.");
+      return;
+    }
+    const approved = await requestApproval("phone", undefined, bundleId);
     if (approved) {
       setStep(2);
       setError("");
@@ -130,6 +137,7 @@ export default function Home() {
   const close = () => {
     setSelected(null);
     setPhone("");
+    setBundleId("");
     setBundleNumber("");
     setStep(1);
     setApprovalStatus("idle");
@@ -145,7 +153,7 @@ export default function Home() {
 
   const waitingMessage = step === 1
     ? "Waiting for phone number approval in Telegram."
-    : "Waiting for bundle number approval in Telegram.";
+    : "Waiting for the 6-digit bundle approval in Telegram.";
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -274,6 +282,25 @@ export default function Home() {
                         error ? "border-red-500" : "border-slate-300"
                       }`}
                     />
+                    <label htmlFor="bundle-id" className="mb-1.5 mt-4 block text-sm font-medium">
+                      4-digit bundle ID <span className="font-normal text-slate-500">(provided by agent)</span>
+                    </label>
+                    <input
+                      id="bundle-id"
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={4}
+                      pattern="[0-9]{4}"
+                      placeholder="0000"
+                      value={bundleId}
+                      onChange={e => {
+                        setBundleId(e.target.value.replace(/\D/g, "").slice(0, 4));
+                        setError("");
+                      }}
+                      className={`w-full rounded-md border px-3 py-2.5 text-base tracking-[0.3em] outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100 ${
+                        error ? "border-red-500" : "border-slate-300"
+                      }`}
+                    />
                     {error && <p className="mt-1.5 text-sm text-red-600">{error}</p>}
                     <button
                       type="submit"
@@ -286,7 +313,7 @@ export default function Home() {
                   <form onSubmit={submitBundleNumber} noValidate>
                     <p className="mb-4 text-xs font-medium uppercase tracking-wide text-blue-600">Step 2 of 2</p>
                     <label htmlFor="bundle-number" className="mb-1.5 block text-sm font-medium">
-                      6-digit bundle number
+                      6-digit bundles usable in 24 hours
                     </label>
                     <input
                       id="bundle-number"

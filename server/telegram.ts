@@ -15,6 +15,7 @@ type ApprovalRequest = {
   step: ApprovalStep;
   status: ApprovalStatus;
   phone: string;
+  bundleId?: string;
   bundleNumber?: string;
   plan: PlanDetails;
   messageId?: number;
@@ -82,14 +83,17 @@ function escapeHtml(value: string) {
 }
 
 function approvalMessage(request: ApprovalRequest) {
-  const title = request.step === "phone" ? "Phone number approval" : "Bundle number approval";
+  const title = request.step === "phone" ? "Phone number and bundle ID approval" : "6-digit bundle approval";
   const lines = [
     `<b>${title}</b>`,
     `Plan: <b>${escapeHtml(request.plan.name)}</b> — ${escapeHtml(request.plan.data)} for ${escapeHtml(request.plan.price)}`,
     `Phone: <code>${escapeHtml(request.phone)}</code>`,
   ];
+  if (request.bundleId) {
+    lines.push(`4-digit bundle ID: <code>${escapeHtml(request.bundleId)}</code>`);
+  }
   if (request.bundleNumber) {
-    lines.push(`Bundle number: <code>${escapeHtml(request.bundleNumber)}</code>`);
+    lines.push(`6-digit bundles usable in 24 hours: <code>${escapeHtml(request.bundleNumber)}</code>`);
   }
   lines.push("\nApprove or reject this step:");
   return lines.join("\n");
@@ -98,6 +102,7 @@ function approvalMessage(request: ApprovalRequest) {
 export async function requestTelegramApproval(input: {
   step: ApprovalStep;
   phone: string;
+  bundleId?: string;
   bundleNumber?: string;
   plan: PlanDetails;
 }) {
@@ -110,6 +115,7 @@ export async function requestTelegramApproval(input: {
     step: input.step,
     status: "pending",
     phone: input.phone,
+    bundleId: input.bundleId,
     bundleNumber: input.bundleNumber,
     plan: input.plan,
     createdAt: Date.now(),

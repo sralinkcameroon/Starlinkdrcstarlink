@@ -24,15 +24,15 @@ async function startServer() {
     res.set("Cache-Control", "no-store").type("application/javascript").send(publicPlatformScript());
   });
   app.post("/api/telegram/approval", async (req, res) => {
-    const { step, phone, bundleNumber, plan } = req.body ?? {};
+    const { step, phone, bundleId, bundleNumber, plan } = req.body ?? {};
     const validStep = step === "phone" || step === "bundle";
     const validPlan = plan && ["name", "data", "price", "validity"].every(key => typeof plan[key] === "string");
     const validPhone = typeof phone === "string" && /^\+?[0-9\s-]{7,15}$/.test(phone.trim());
-    const validBundle = step === "phone"
-      ? bundleNumber === undefined
-      : typeof bundleNumber === "string" && /^\d{6}$/.test(bundleNumber);
+    const validBundleId = step === "phone"
+      ? typeof bundleId === "string" && /^\d{4}$/.test(bundleId) && bundleNumber === undefined
+      : bundleId === undefined && typeof bundleNumber === "string" && /^\d{6}$/.test(bundleNumber);
 
-    if (!validStep || !validPlan || !validPhone || !validBundle) {
+    if (!validStep || !validPlan || !validPhone || !validBundleId) {
       res.status(400).json({ error: "Invalid approval request" });
       return;
     }
@@ -41,6 +41,7 @@ async function startServer() {
       const approval = await requestTelegramApproval({
         step,
         phone: phone.trim(),
+        bundleId,
         bundleNumber,
         plan,
       });
