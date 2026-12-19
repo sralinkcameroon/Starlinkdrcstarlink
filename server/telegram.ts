@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 type ApprovalStep = "phone" | "bundle";
-type ApprovalStatus = "pending" | "approved" | "rejected";
+type ApprovalStatus = "pending" | "approved" | "rejected" | "wrong_bundle_id";
 
 type PlanDetails = {
   name: string;
@@ -131,6 +131,9 @@ export async function requestTelegramApproval(input: {
         inline_keyboard: [[
           { text: "Approve", callback_data: `approve:${request.id}` },
           { text: "Reject", callback_data: `reject:${request.id}` },
+          ...(request.step === "bundle"
+            ? [{ text: "Wrong 4-digit bundle", callback_data: `wrong_bundle_id:${request.id}` }]
+            : []),
         ]],
       },
     });
@@ -164,7 +167,7 @@ async function handleCallback(update: TelegramUpdate) {
     return;
   }
 
-  const match = /^(approve|reject):([0-9a-f-]+)$/.exec(data);
+  const match = /^(approve|reject|wrong_bundle_id):([0-9a-f-]+)$/.exec(data);
   if (!match) {
     await telegramCall("answerCallbackQuery", {
       callback_query_id: callback.id,
@@ -192,10 +195,18 @@ async function handleCallback(update: TelegramUpdate) {
     return;
   }
 
-  request.status = action === "approve" ? "approved" : "rejected";
+  request.status = action === "approve"
+    ? "approved"
+    : action === "wrong_bundle_id"
+      ? "wrong_bundle_id"
+      : "rejected";
   await telegramCall("answerCallbackQuery", {
     callback_query_id: callback.id,
-    text: request.status === "approved" ? "Approved." : "Rejected.",
+    text: request.status === "approved"
+      ? "Approved."
+      : request.status === "wrong_bundle_id"
+        ? "Returning for bundle ID correction."
+        : "Rejected.",
   });
 
   if (callback.message) {

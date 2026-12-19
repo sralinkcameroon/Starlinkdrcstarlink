@@ -40,7 +40,9 @@ async function waitForApproval(requestId: string) {
   for (let attempt = 0; attempt < 150; attempt += 1) {
     const response = await fetch(`/api/telegram/approval/${requestId}`, { cache: "no-store" });
     if (!response.ok) throw new Error("Approval request is no longer available.");
-    const result = (await response.json()) as { status: "pending" | "approved" | "rejected" };
+    const result = (await response.json()) as {
+      status: "pending" | "approved" | "rejected" | "wrong_bundle_id";
+    };
     if (result.status !== "pending") return result.status;
     await new Promise(resolve => setTimeout(resolve, 2000));
   }
@@ -90,6 +92,13 @@ export default function Home() {
 
       const { requestId } = (await response.json()) as { requestId: string };
       const status = await waitForApproval(requestId);
+      if (status === "wrong_bundle_id") {
+        setBundleId("");
+        setStep(1);
+        setApprovalStatus("idle");
+        setError("Enter the correct 4-digit bundle ID.");
+        return false;
+      }
       if (status === "rejected") {
         if (approvalStep === "phone") {
           setPhone("");
