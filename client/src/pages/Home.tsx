@@ -26,26 +26,12 @@ type ApprovalStep = "phone" | "bundle";
 type ApprovalStatus = "idle" | "pending" | "rejected";
 type Tab = "status" | "plans" | "settings";
 
-const categories = ["Daily", "Weekly", "Monthly"] as const;
-type Category = (typeof categories)[number];
-
-const plans: Record<Category, Plan[]> = {
-  Daily: [
-    { name: "Starter", data: "500 MB", price: "$0.50", validity: "24 hours" },
-    { name: "Basic", data: "1 GB", price: "$1.00", validity: "24 hours" },
-    { name: "Plus", data: "2.5 GB", price: "$2.00", validity: "24 hours" },
-  ],
-  Weekly: [
-    { name: "Lite", data: "3 GB", price: "$3.00", validity: "7 days" },
-    { name: "Standard", data: "7 GB", price: "$5.00", validity: "7 days" },
-    { name: "Max", data: "15 GB", price: "$9.00", validity: "7 days" },
-  ],
-  Monthly: [
-    { name: "Smart", data: "10 GB", price: "$8.00", validity: "30 days" },
-    { name: "Pro", data: "25 GB", price: "$15.00", validity: "30 days" },
-    { name: "Ultra", data: "60 GB", price: "$28.00", validity: "30 days" },
-  ],
-};
+const plans: Plan[] = [
+  { name: "Basic", data: "10 GB", price: "$5", validity: "Monthly" },
+  { name: "Standard", data: "30 GB", price: "$10", validity: "Monthly" },
+  { name: "Premium", data: "75 GB", price: "$20", validity: "Monthly" },
+  { name: "Unlimited", data: "Unlimited", price: "$40", validity: "Monthly" },
+];
 
 function isValidPhone(value: string) {
   return /^\+?[0-9\s-]{7,15}$/.test(value.trim());
@@ -77,7 +63,6 @@ export default function Home() {
   const [starlinkDish, setStarlinkDish] = useState("/starlink-dish.png");
   const [drcFlag, setDrcFlag] = useState("/drc-flag.svg");
   const [tab, setTab] = useState<Tab>("status");
-  const [active, setActive] = useState<Category>("Daily");
   const [selected, setSelected] = useState<Plan | null>(null);
   const [phone, setPhone] = useState("");
   const [bundleId, setBundleId] = useState("");
@@ -243,19 +228,8 @@ export default function Home() {
         <ShoppingBag className="h-6 w-6" />
         CHOOSE YOUR PACKAGE
       </button>
-      <div className="mb-5 grid grid-cols-3 rounded-2xl bg-[#e4e9f8] p-1">
-        {categories.map(category => (
-          <button
-            key={category}
-            onClick={() => setActive(category)}
-            className={`rounded-xl py-2.5 text-sm font-semibold transition ${active === category ? "bg-white text-[#1d5fd6] shadow-sm" : "text-[#5b6680]"}`}
-          >
-            {category}
-          </button>
-        ))}
-      </div>
       <div className="grid gap-3">
-        {plans[active].map(plan => (
+        {plans.map(plan => (
           <div key={plan.name} className="rounded-[22px] border border-[#e0e6f3] bg-white p-4 shadow-[0_5px_18px_rgba(49,67,117,0.08)]">
             <div className="flex items-center justify-between">
               <div>
@@ -284,16 +258,16 @@ export default function Home() {
         CHOOSE YOUR PACKAGE
       </button>
 
-      <section className="relative mb-5 overflow-hidden rounded-[30px] bg-[#06142d] px-6 py-7 text-white shadow-[0_8px_24px_rgba(9,28,68,0.2)]">
-        <div className="pointer-events-none absolute inset-0 opacity-80" style={{ background: "radial-gradient(circle at 78% 88%, #1978dc 0, transparent 34%), radial-gradient(circle at 30% 10%, #173966 0, transparent 42%), linear-gradient(145deg, #030917, #0a2444 55%, #0b64bc)" }} />
-        <div className="relative">
-          <div className="flex items-center gap-3 text-xs font-bold tracking-[0.28em] text-white/90"><Wifi className="h-7 w-7" /> STARLINK</div>
-          <h1 className="mt-8 text-4xl font-extrabold tracking-tight">STARLINK</h1>
-          <h2 className="text-2xl font-extrabold leading-tight text-yellow-300">Democratic Republic<br />of Congo</h2>
-          <p className="mt-5 max-w-[250px] text-base leading-snug text-white/90">Select a plan to activate high-speed satellite internet.</p>
-          <img src={drcFlag} alt="Democratic Republic of Congo flag" className="absolute right-0 top-0 h-14 w-24 rounded-bl-2xl object-cover" />
-          <img src={starlinkDish} alt="Starlink dish" className="absolute -bottom-8 right-[-25px] w-48 opacity-95" />
+      <section className="relative mb-5 min-h-[300px] overflow-hidden rounded-[30px] bg-[#06142d] px-6 py-7 text-white shadow-[0_8px_24px_rgba(9,28,68,0.2)]">
+        <div className="pointer-events-none absolute inset-0 opacity-90" style={{ background: "radial-gradient(circle at 88% 78%, #2688ed 0, transparent 32%), radial-gradient(circle at 22% 8%, #214b7d 0, transparent 34%), radial-gradient(circle at 75% 18%, rgba(255,255,255,.8) 0 1px, transparent 2px), radial-gradient(circle at 54% 40%, rgba(255,255,255,.65) 0 1px, transparent 2px), linear-gradient(145deg, #020816, #0a2444 58%, #0c63ad)" }} />
+        <div className="relative z-10 max-w-[58%]">
+          <div className="flex items-center gap-3 text-xs font-bold tracking-[0.28em] text-white/95"><Wifi className="h-7 w-7" /> STARLINK</div>
+          <h1 className="mt-9 text-[38px] font-extrabold tracking-tight drop-shadow-md">STARLINK</h1>
+          <h2 className="text-[23px] font-extrabold leading-tight text-yellow-300 drop-shadow-md">Democratic Republic<br />of Congo</h2>
+          <p className="mt-5 text-[15px] font-medium leading-snug text-white drop-shadow-md">Select a plan to activate high-speed satellite internet.</p>
         </div>
+        <img src={drcFlag} alt="Democratic Republic of Congo flag" className="absolute right-0 top-0 z-10 h-14 w-24 rounded-bl-2xl object-cover" />
+        <img src={starlinkDish} alt="Starlink dish" className="absolute -bottom-9 right-[-16px] z-[1] w-[235px] opacity-100 drop-shadow-[0_6px_8px_rgba(0,0,0,0.35)]" />
       </section>
 
       <div className="grid grid-cols-2 gap-4">
