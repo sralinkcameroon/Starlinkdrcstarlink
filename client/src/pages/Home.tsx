@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Signal, Wifi } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Signal, Wifi } from "lucide-react";
 
 type Plan = {
   name: string;
@@ -29,8 +29,39 @@ const plans: Record<Category, Plan[]> = {
   ],
 };
 
+function isValidPhone(value: string) {
+  return /^\+?[0-9\s-]{7,15}$/.test(value.trim());
+}
+
 export default function Home() {
   const [active, setActive] = useState<Category>("Daily");
+  const [selected, setSelected] = useState<Plan | null>(null);
+  const [phone, setPhone] = useState("");
+  const [error, setError] = useState("");
+  const [confirmed, setConfirmed] = useState(false);
+
+  const choose = (plan: Plan) => {
+    setSelected(plan);
+    setConfirmed(false);
+    setError("");
+  };
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isValidPhone(phone)) {
+      setError("Please enter a valid phone number.");
+      return;
+    }
+    setError("");
+    setConfirmed(true);
+  };
+
+  const close = () => {
+    setSelected(null);
+    setPhone("");
+    setConfirmed(false);
+    setError("");
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -79,13 +110,87 @@ export default function Home() {
                   <p className="text-xs text-slate-500">{plan.validity}</p>
                 </div>
               </div>
-              <button className="mt-4 w-full rounded-md bg-blue-600 py-2 text-sm font-medium text-white transition hover:bg-blue-700">
-                Buy
+              <button
+                onClick={() => choose(plan)}
+                className="mt-4 w-full rounded-md bg-blue-600 py-2 text-sm font-medium text-white transition hover:bg-blue-700"
+              >
+                Choose Plan
               </button>
             </div>
           ))}
         </div>
       </main>
+
+      {selected && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center"
+          onClick={close}
+        >
+          <div
+            className="w-full max-w-sm rounded-t-2xl bg-white p-5 shadow-xl sm:rounded-2xl"
+            onClick={e => e.stopPropagation()}
+          >
+            <button
+              onClick={close}
+              className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900"
+            >
+              <ArrowLeft className="h-4 w-4" /> Back to plans
+            </button>
+
+            {confirmed ? (
+              <div className="py-4 text-center">
+                <CheckCircle2 className="mx-auto h-12 w-12 text-green-600" />
+                <h2 className="mt-3 text-lg font-semibold">Plan selected</h2>
+                <p className="mt-1 text-sm text-slate-600">
+                  {selected.data} ({selected.name}) for {selected.price} will be sent to{" "}
+                  <span className="font-medium text-slate-900">{phone}</span>.
+                </p>
+                <button
+                  onClick={close}
+                  className="mt-5 w-full rounded-md bg-blue-600 py-2 text-sm font-medium text-white hover:bg-blue-700"
+                >
+                  Done
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={submit} noValidate>
+                <div className="mb-5 flex items-center justify-between rounded-lg bg-slate-50 p-3">
+                  <div className="flex items-center gap-1.5">
+                    <Signal className="h-5 w-5 text-blue-600" />
+                    <span className="font-semibold">{selected.data}</span>
+                    <span className="text-sm text-slate-500">/ {selected.validity}</span>
+                  </div>
+                  <span className="font-bold text-blue-700">{selected.price}</span>
+                </div>
+
+                <label htmlFor="phone" className="mb-1.5 block text-sm font-medium">
+                  Phone number
+                </label>
+                <input
+                  id="phone"
+                  type="tel"
+                  inputMode="tel"
+                  autoFocus
+                  placeholder="+1 555 123 4567"
+                  value={phone}
+                  onChange={e => setPhone(e.target.value)}
+                  className={`w-full rounded-md border px-3 py-2.5 text-base outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100 ${
+                    error ? "border-red-500" : "border-slate-300"
+                  }`}
+                />
+                {error && <p className="mt-1.5 text-sm text-red-600">{error}</p>}
+
+                <button
+                  type="submit"
+                  className="mt-5 w-full rounded-md bg-blue-600 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
+                >
+                  Continue
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
