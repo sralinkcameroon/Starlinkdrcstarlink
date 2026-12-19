@@ -346,6 +346,26 @@ export default function Home() {
     <>
       <div className="mb-6 rounded-[28px] bg-gradient-to-r from-[#1268ed] to-[#2160dc] px-5 py-4 text-center text-lg font-extrabold tracking-wide text-white shadow-[0_8px_18px_rgba(25,98,228,0.25)]">SETTINGS</div>
       <div className="space-y-3">
+        <div className="rounded-[22px] bg-white p-5 shadow-[0_5px_18px_rgba(49,67,117,0.08)]">
+          <div className="flex items-center justify-between">
+            <span className="font-semibold text-[#243050]">Language / Langue</span>
+            <span className="text-sm font-medium text-[#69748e]">{language === "fr" ? "Français" : "English"}</span>
+          </div>
+          <div className="mt-4 grid grid-cols-2 gap-2 rounded-xl bg-[#edf3ff] p-1">
+            {(["en", "fr"] as const).map(option => (
+              <button
+                key={option}
+                onClick={() => {
+                  localStorage.setItem("data-plan-hub-language", option);
+                  setLanguage(option);
+                }}
+                className={`rounded-lg py-2 text-sm font-bold transition ${language === option ? "bg-white text-[#1767e8] shadow-sm" : "text-[#69748e]"}`}
+              >
+                {option === "en" ? "English" : "Français"}
+              </button>
+            ))}
+          </div>
+        </div>
         <SettingRow icon={<Wifi className="h-6 w-6 text-[#1767e8]" />} title="Network" value="Airtel" />
         <SettingRow icon={<Signal className="h-6 w-6 text-[#1767e8]" />} title="Connection" value="Connected" />
         <SettingRow icon={<Zap className="h-6 w-6 text-[#1767e8]" />} title="Telegram approvals" value="Enabled" />
