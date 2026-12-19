@@ -25,6 +25,7 @@ type Plan = {
 type ApprovalStep = "phone" | "bundle";
 type ApprovalStatus = "idle" | "pending" | "rejected";
 type Tab = "status" | "plans" | "settings";
+type Language = "en" | "fr";
 
 const plans: Plan[] = [
   { name: "Basic", data: "10 GB", price: "$5", validity: "Monthly" },
@@ -60,7 +61,11 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
 
 export default function Home() {
   const [airtelLogo, setAirtelLogo] = useState("/airtel-logo.png");
-  const [starlinkDish, setStarlinkDish] = useState("/starlink-dish.png");
+  const [language, setLanguage] = useState<Language | null>(() => {
+    const saved = localStorage.getItem("data-plan-hub-language");
+    return saved === "en" || saved === "fr" ? saved : null;
+  });
+  const [starlinkDish, setStarlinkDish] = useState("/starlink-dish-source.jpeg");
   const [drcFlag, setDrcFlag] = useState("/drc-flag.svg");
   const [tab, setTab] = useState<Tab>("status");
   const [selected, setSelected] = useState<Plan | null>(null);
@@ -97,7 +102,7 @@ export default function Home() {
     };
 
     cacheAsset("/airtel-logo.png", "data-plan-hub-airtel-logo", setAirtelLogo);
-    cacheAsset("/starlink-dish.png", "data-plan-hub-starlink-dish-v2", setStarlinkDish);
+    cacheAsset("/starlink-dish-source.jpeg", "data-plan-hub-starlink-dish-v3", setStarlinkDish);
     cacheAsset("/drc-flag.svg", "data-plan-hub-drc-flag", setDrcFlag);
   }, []);
 
@@ -219,6 +224,38 @@ export default function Home() {
     ? "Waiting for phone number approval in Telegram."
     : "Waiting for the 6-digit bundle approval in Telegram.";
 
+  if (!language) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#f4f6ff] px-5 text-[#101b3e]">
+        <div className="w-full max-w-sm rounded-[30px] bg-white p-7 text-center shadow-[0_12px_35px_rgba(49,67,117,0.12)]">
+          <img src={airtelLogo} alt="Airtel" className="mx-auto h-24 w-20 rounded-lg object-cover shadow-sm" />
+          <h1 className="mt-6 text-2xl font-extrabold">Choose your language</h1>
+          <p className="mt-2 text-sm text-[#66718a]">Choisissez votre langue</p>
+          <div className="mt-7 grid gap-3">
+            <button
+              onClick={() => {
+                localStorage.setItem("data-plan-hub-language", "en");
+                setLanguage("en");
+              }}
+              className="rounded-xl bg-[#1767e8] py-3.5 text-base font-bold text-white transition hover:bg-[#0c58d0]"
+            >
+              English
+            </button>
+            <button
+              onClick={() => {
+                localStorage.setItem("data-plan-hub-language", "fr");
+                setLanguage("fr");
+              }}
+              className="rounded-xl border-2 border-[#1767e8] py-3 text-base font-bold text-[#1767e8] transition hover:bg-[#edf3ff]"
+            >
+              Français
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const renderPlans = () => (
     <>
       <button
@@ -228,6 +265,12 @@ export default function Home() {
         <ShoppingBag className="h-6 w-6" />
         CHOOSE YOUR PACKAGE
       </button>
+      <section className="mb-5 rounded-[24px] border-2 border-yellow-400 bg-white p-5 shadow-[0_5px_18px_rgba(49,67,117,0.08)]">
+        <h2 className="text-2xl font-extrabold text-[#142044]">High-Speed Internet</h2>
+        <p className="mt-3 text-[15px] leading-6 text-[#53607c]">
+          Experience the future of connectivity with our Shared Satellite Network. Using advanced Crowdsharing Technology, we deliver high-speed Starlink data directly to your smartphone, anywhere in DRC. Choose your plan and join the network instantly using Airtel
+        </p>
+      </section>
       <div className="grid gap-3">
         {plans.map(plan => (
           <div key={plan.name} className="rounded-[22px] border border-[#e0e6f3] bg-white p-4 shadow-[0_5px_18px_rgba(49,67,117,0.08)]">
@@ -258,16 +301,22 @@ export default function Home() {
         CHOOSE YOUR PACKAGE
       </button>
 
-      <section className="relative mb-5 min-h-[300px] overflow-hidden rounded-[30px] bg-[#06142d] px-6 py-7 text-white shadow-[0_8px_24px_rgba(9,28,68,0.2)]">
+      <section className="relative mb-5 min-h-[315px] overflow-hidden rounded-[30px] bg-[#06142d] px-6 py-6 text-white shadow-[0_8px_24px_rgba(9,28,68,0.2)]">
         <div className="pointer-events-none absolute inset-0 opacity-90" style={{ background: "radial-gradient(circle at 88% 78%, #2688ed 0, transparent 32%), radial-gradient(circle at 22% 8%, #214b7d 0, transparent 34%), radial-gradient(circle at 75% 18%, rgba(255,255,255,.8) 0 1px, transparent 2px), radial-gradient(circle at 54% 40%, rgba(255,255,255,.65) 0 1px, transparent 2px), linear-gradient(145deg, #020816, #0a2444 58%, #0c63ad)" }} />
-        <div className="relative z-10 max-w-[58%]">
+        <div className="relative z-10 flex items-center justify-between">
           <div className="flex items-center gap-3 text-xs font-bold tracking-[0.28em] text-white/95"><Wifi className="h-7 w-7" /> STARLINK</div>
-          <h1 className="mt-9 text-[38px] font-extrabold tracking-tight drop-shadow-md">STARLINK</h1>
-          <h2 className="text-[23px] font-extrabold leading-tight text-yellow-300 drop-shadow-md">Democratic Republic<br />of Congo</h2>
+          <img src={drcFlag} alt="Democratic Republic of Congo flag" className="h-12 w-20 rounded-bl-xl rounded-tr-xl object-cover shadow-md" />
+        </div>
+        <div className="relative z-10 mt-7 max-w-[54%]">
+          <h1 className="text-[36px] font-extrabold tracking-tight drop-shadow-md">STARLINK</h1>
+          <h2 className="mt-1 text-[22px] font-extrabold leading-tight text-yellow-300 drop-shadow-md">Democratic Republic<br />of Congo</h2>
           <p className="mt-5 text-[15px] font-medium leading-snug text-white drop-shadow-md">Select a plan to activate high-speed satellite internet.</p>
         </div>
-        <img src={drcFlag} alt="Democratic Republic of Congo flag" className="absolute right-0 top-0 z-10 h-14 w-24 rounded-bl-2xl object-cover" />
-        <img src={starlinkDish} alt="Starlink dish" className="absolute -bottom-9 right-[-16px] z-[1] w-[235px] opacity-100 drop-shadow-[0_6px_8px_rgba(0,0,0,0.35)]" />
+        <div className="absolute bottom-0 right-0 z-[1] h-[205px] w-[52%]">
+          <div className="absolute bottom-0 right-[-8px] w-[190px] overflow-hidden rounded-2xl bg-white shadow-[0_6px_12px_rgba(0,0,0,0.25)]">
+            <img src={starlinkDish} alt="Starlink dish" className="block w-full object-contain" />
+          </div>
+        </div>
       </section>
 
       <div className="grid grid-cols-2 gap-4">
