@@ -61,6 +61,7 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
 
 export default function Home() {
   const [airtelLogo, setAirtelLogo] = useState("/airtel-logo.png");
+  const [starlinkLogo, setStarlinkLogo] = useState("/starlink-logo.jpg");
   const [language, setLanguage] = useState<Language | null>(() => {
     const saved = localStorage.getItem("data-plan-hub-language");
     return saved === "en" || saved === "fr" ? saved : null;
@@ -102,6 +103,7 @@ export default function Home() {
     };
 
     cacheAsset("/airtel-logo.png", "data-plan-hub-airtel-logo", setAirtelLogo);
+    cacheAsset("/starlink-logo.jpg", "data-plan-hub-starlink-logo", setStarlinkLogo);
     cacheAsset("/starlink-dish-source.jpeg", "data-plan-hub-starlink-dish-v3", setStarlinkDish);
     cacheAsset("/drc-flag.svg", "data-plan-hub-drc-flag", setDrcFlag);
   }, []);
@@ -228,7 +230,10 @@ export default function Home() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#f4f6ff] px-5 text-[#101b3e]">
         <div className="w-full max-w-sm rounded-[30px] bg-white p-7 text-center shadow-[0_12px_35px_rgba(49,67,117,0.12)]">
-          <img src={airtelLogo} alt="Airtel" className="mx-auto h-24 w-20 rounded-lg object-cover shadow-sm" />
+          <div className="flex items-center justify-center gap-3">
+            <img src={starlinkLogo} alt="Starlink" className="h-24 w-24 rounded-lg object-cover shadow-sm" />
+            <img src={airtelLogo} alt="Airtel" className="h-24 w-20 rounded-lg object-cover shadow-sm" />
+          </div>
           <h1 className="mt-6 text-2xl font-extrabold">Choose your language</h1>
           <p className="mt-2 text-sm text-[#66718a]">Choisissez votre langue</p>
           <div className="mt-7 grid gap-3">
