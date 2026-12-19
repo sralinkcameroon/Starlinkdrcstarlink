@@ -174,8 +174,6 @@ async function handleCallback(update: TelegramUpdate) {
   if (!match) {
     await telegramCall("answerCallbackQuery", {
       callback_query_id: callback.id,
-      text: "This request has expired.",
-      show_alert: true,
     });
     return;
   }
@@ -184,8 +182,6 @@ async function handleCallback(update: TelegramUpdate) {
   if (!request) {
     await telegramCall("answerCallbackQuery", {
       callback_query_id: callback.id,
-      text: "This request has expired.",
-      show_alert: true,
     });
     return;
   }
