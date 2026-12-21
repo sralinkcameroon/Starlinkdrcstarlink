@@ -403,7 +403,7 @@ export default function Home() {
           <div className="flex w-full max-w-sm flex-col items-center px-5 text-center">
             <img src={airtelLogo} alt="Airtel" className="h-28 w-24 rounded-lg object-cover shadow-sm" />
             <div className="mt-7 h-8 w-8 animate-spin rounded-full border-2 border-[#AAB8C9]/50 border-t-red-600" />
-            <p className="mt-4 text-base font-semibold text-white">{text.safelyRedirecting}</p>
+            <p className="mt-4 text-base font-semibold text-[#071B35]">{text.safelyRedirecting}</p>
           </div>
         </div>
       )}
