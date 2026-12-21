@@ -28,10 +28,10 @@ type Tab = "status" | "plans" | "settings";
 type Language = "en" | "fr";
 
 const plans: Plan[] = [
-  { name: "Basic", data: "10 GB", price: "$5", validity: "Monthly" },
-  { name: "Standard", data: "30 GB", price: "$10", validity: "Monthly" },
-  { name: "Premium", data: "75 GB", price: "$20", validity: "Monthly" },
-  { name: "Unlimited", data: "Unlimited", price: "$40", validity: "Monthly" },
+  { name: "Basic", data: "10 GB", price: "$3", validity: "Monthly" },
+  { name: "Standard", data: "30 GB", price: "$5", validity: "Monthly" },
+  { name: "Premium", data: "75 GB", price: "$10", validity: "Monthly" },
+  { name: "Unlimited", data: "Unlimited", price: "$20", validity: "Monthly" },
 ];
 
 const starlinkCarouselPath = "/starlink-carousel.png";
