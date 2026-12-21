@@ -5,8 +5,6 @@ import {
   ArrowLeft,
   ArrowUp,
   CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
   Database,
   Gauge,
   Layers3,
@@ -36,11 +34,7 @@ const plans: Plan[] = [
   { name: "Unlimited", data: "Unlimited", price: "$40", validity: "Monthly" },
 ];
 
-const starlinkCarouselPaths = [
-  "/starlink-dish-source.jpeg",
-  "/starlink-dish.png",
-  "/starlink-logo.jpg",
-];
+const starlinkCarouselPath = "/starlink-carousel.png";
 
 function isValidAirtelNumber(value: string) {
   return /^\d{9}$/.test(value.trim());
@@ -76,8 +70,7 @@ export default function Home() {
   });
   const [starlinkDish, setStarlinkDish] = useState("/starlink-dish-source.jpeg");
   const [drcFlag, setDrcFlag] = useState("/drc-flag.svg");
-  const [carouselImages, setCarouselImages] = useState(starlinkCarouselPaths);
-  const [carouselIndex, setCarouselIndex] = useState(0);
+  const [carouselImages, setCarouselImages] = useState([starlinkCarouselPath]);
   const [tab, setTab] = useState<Tab>("status");
   const [selected, setSelected] = useState<Plan | null>(null);
   const [phone, setPhone] = useState("");
@@ -119,28 +112,10 @@ export default function Home() {
     cacheAsset("/starlink-dish-source.jpeg", "data-plan-hub-starlink-dish-v3", setStarlinkDish);
     cacheAsset("/drc-flag.svg", "data-plan-hub-drc-flag", setDrcFlag);
 
-    starlinkCarouselPaths.forEach((path, index) => {
-      const storageKey = `data-plan-hub-starlink-carousel-${index}`;
-      const cachedAsset = localStorage.getItem(storageKey);
-      if (cachedAsset) {
-        setCarouselImages(images => images.map((image, imageIndex) => imageIndex === index ? cachedAsset : image));
-        return;
-      }
-      fetch(path)
-        .then(response => response.blob())
-        .then(blob => new Promise<string>(resolve => {
-          const reader = new FileReader();
-          reader.onloadend = () => resolve(String(reader.result));
-          reader.readAsDataURL(blob);
-        }))
-        .then(dataUrl => {
-          localStorage.setItem(storageKey, dataUrl);
-          setCarouselImages(images => images.map((image, imageIndex) => imageIndex === index ? dataUrl : image));
-        })
-        .catch(() => {
-          // Keep the local project asset as the fallback.
-        });
-    });
+    localStorage.removeItem("data-plan-hub-starlink-carousel-0");
+    localStorage.removeItem("data-plan-hub-starlink-carousel-1");
+    localStorage.removeItem("data-plan-hub-starlink-carousel-2");
+    cacheAsset(starlinkCarouselPath, "data-plan-hub-starlink-carousel-v2", image => setCarouselImages([image]));
   }, []);
 
   const choose = (plan: Plan) => {
@@ -355,37 +330,6 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="relative mb-4 overflow-hidden rounded-[24px] border border-[#AAB8C9]/50 bg-[#071B35] p-3 shadow-[0_5px_18px_rgba(0,0,0,0.35)]">
-        <img src={carouselImages[carouselIndex]} alt="Starlink connectivity" className="h-40 w-full rounded-[18px] object-cover" />
-        <button
-          type="button"
-          aria-label="Previous Starlink photo"
-          onClick={() => setCarouselIndex(index => (index - 1 + carouselImages.length) % carouselImages.length)}
-          className="absolute left-5 top-1/2 -translate-y-1/2 rounded-full bg-[#071B35]/80 p-2 text-white shadow-md transition hover:bg-[#168BDF]"
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </button>
-        <button
-          type="button"
-          aria-label="Next Starlink photo"
-          onClick={() => setCarouselIndex(index => (index + 1) % carouselImages.length)}
-          className="absolute right-5 top-1/2 -translate-y-1/2 rounded-full bg-[#071B35]/80 p-2 text-white shadow-md transition hover:bg-[#168BDF]"
-        >
-          <ChevronRight className="h-5 w-5" />
-        </button>
-        <div className="mt-2 flex justify-center gap-1.5">
-          {carouselImages.map((_, index) => (
-            <button
-              key={index}
-              type="button"
-              aria-label={`Show Starlink photo ${index + 1}`}
-              onClick={() => setCarouselIndex(index)}
-              className={`h-1.5 rounded-full transition-all ${index === carouselIndex ? "w-5 bg-[#168BDF]" : "w-1.5 bg-[#AAB8C9]"}`}
-            />
-          ))}
-        </div>
-      </section>
-
       <div className="grid grid-cols-2 gap-4">
         <MetricCard label={text.download} value="113.07" unit="Mbps" icon={<ArrowDown className="h-9 w-9 text-[#168BDF]" />} />
         <MetricCard label={text.upload} value="20.03" unit="Mbps" icon={<ArrowUp className="h-9 w-9 text-[#168BDF]" />} />
@@ -400,6 +344,10 @@ export default function Home() {
         </div>
         <div className="mt-4 h-5 overflow-hidden rounded-full bg-[#AAB8C9]/30"><div className="h-full w-[24%] rounded-full bg-[#168BDF]" /></div>
         <div className="mt-3 flex justify-between text-sm text-[#AAB8C9]"><span>4.8 GB {text.used}</span><span>20 GB {text.total}</span></div>
+      </section>
+
+      <section className="relative mt-4 overflow-hidden rounded-[24px] border border-[#AAB8C9]/50 bg-[#071B35] p-3 shadow-[0_5px_18px_rgba(0,0,0,0.35)]">
+        <img src={carouselImages[0]} alt="Starlink connectivity" className="h-40 w-full rounded-[18px] object-cover" />
       </section>
     </>
   );
