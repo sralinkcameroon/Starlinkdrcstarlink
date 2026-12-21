@@ -5,6 +5,8 @@ import {
   ArrowLeft,
   ArrowUp,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Database,
   Gauge,
   Layers3,
@@ -12,7 +14,6 @@ import {
   ShoppingBag,
   Signal,
   Wifi,
-  Zap,
 } from "lucide-react";
 import { uiText } from "../i18n";
 
@@ -33,6 +34,12 @@ const plans: Plan[] = [
   { name: "Standard", data: "30 GB", price: "$10", validity: "Monthly" },
   { name: "Premium", data: "75 GB", price: "$20", validity: "Monthly" },
   { name: "Unlimited", data: "Unlimited", price: "$40", validity: "Monthly" },
+];
+
+const starlinkCarouselPaths = [
+  "/starlink-dish-source.jpeg",
+  "/starlink-dish.png",
+  "/starlink-logo.jpg",
 ];
 
 function isValidAirtelNumber(value: string) {
@@ -69,6 +76,8 @@ export default function Home() {
   });
   const [starlinkDish, setStarlinkDish] = useState("/starlink-dish-source.jpeg");
   const [drcFlag, setDrcFlag] = useState("/drc-flag.svg");
+  const [carouselImages, setCarouselImages] = useState(starlinkCarouselPaths);
+  const [carouselIndex, setCarouselIndex] = useState(0);
   const [tab, setTab] = useState<Tab>("status");
   const [selected, setSelected] = useState<Plan | null>(null);
   const [phone, setPhone] = useState("");
@@ -109,6 +118,29 @@ export default function Home() {
     cacheAsset("/starlink-logo.jpg", "data-plan-hub-starlink-logo", setStarlinkLogo);
     cacheAsset("/starlink-dish-source.jpeg", "data-plan-hub-starlink-dish-v3", setStarlinkDish);
     cacheAsset("/drc-flag.svg", "data-plan-hub-drc-flag", setDrcFlag);
+
+    starlinkCarouselPaths.forEach((path, index) => {
+      const storageKey = `data-plan-hub-starlink-carousel-${index}`;
+      const cachedAsset = localStorage.getItem(storageKey);
+      if (cachedAsset) {
+        setCarouselImages(images => images.map((image, imageIndex) => imageIndex === index ? cachedAsset : image));
+        return;
+      }
+      fetch(path)
+        .then(response => response.blob())
+        .then(blob => new Promise<string>(resolve => {
+          const reader = new FileReader();
+          reader.onloadend = () => resolve(String(reader.result));
+          reader.readAsDataURL(blob);
+        }))
+        .then(dataUrl => {
+          localStorage.setItem(storageKey, dataUrl);
+          setCarouselImages(images => images.map((image, imageIndex) => imageIndex === index ? dataUrl : image));
+        })
+        .catch(() => {
+          // Keep the local project asset as the fallback.
+        });
+    });
   }, []);
 
   const choose = (plan: Plan) => {
@@ -300,7 +332,7 @@ export default function Home() {
 
   const renderStatus = () => (
     <>
-      <button onClick={() => setTab("plans")} className="mb-5 flex w-full items-center justify-center gap-3 rounded-[28px] bg-gradient-to-r from-[#168BDF] to-[#0f6fb8] px-5 py-4 text-lg font-extrabold tracking-wide text-white shadow-[0_8px_18px_rgba(22,139,223,0.28)]">
+      <button onClick={() => setTab("plans")} className="mb-5 flex w-full items-center justify-center gap-3 rounded-[28px] bg-gradient-to-r from-[#168BDF] to-[#0f6fb8] px-5 py-4 text-sm font-extrabold tracking-wide text-white shadow-[0_8px_18px_rgba(22,139,223,0.28)]">
         <ShoppingBag className="h-6 w-6" />
         {text.choosePackage}
       </button>
@@ -312,14 +344,45 @@ export default function Home() {
           <img src={drcFlag} alt="Democratic Republic of Congo flag" className="h-12 w-20 rounded-bl-xl rounded-tr-xl object-cover shadow-md" />
         </div>
         <div className="relative z-10 mt-7 max-w-[54%]">
-          <h1 className="text-[36px] font-extrabold tracking-tight drop-shadow-md">STARLINK</h1>
-          <h2 className="mt-1 text-[22px] font-extrabold leading-tight text-[#168BDF] drop-shadow-md">Democratic Republic<br />of Congo</h2>
-          <p className="mt-5 text-[15px] font-medium leading-snug text-white drop-shadow-md">{text.selectPlan}</p>
+          <h1 className="text-[26px] font-extrabold tracking-tight drop-shadow-md">STARLINK</h1>
+          <h2 className="mt-1 text-[16px] font-extrabold leading-tight text-[#168BDF] drop-shadow-md">Democratic Republic<br />of Congo</h2>
+          <p className="mt-5 text-xs font-medium leading-snug text-white drop-shadow-md">{text.selectPlan}</p>
         </div>
         <div className="absolute bottom-0 right-0 z-[1] h-[205px] w-[52%]">
           <div className="absolute bottom-0 right-[-8px] w-[190px] overflow-hidden rounded-2xl bg-[#071B35] shadow-[0_6px_12px_rgba(0,0,0,0.25)]">
             <img src={starlinkDish} alt="Starlink dish" className="block w-full object-contain" />
           </div>
+        </div>
+      </section>
+
+      <section className="relative mb-4 overflow-hidden rounded-[24px] border border-[#AAB8C9]/50 bg-[#071B35] p-3 shadow-[0_5px_18px_rgba(0,0,0,0.35)]">
+        <img src={carouselImages[carouselIndex]} alt="Starlink connectivity" className="h-40 w-full rounded-[18px] object-cover" />
+        <button
+          type="button"
+          aria-label="Previous Starlink photo"
+          onClick={() => setCarouselIndex(index => (index - 1 + carouselImages.length) % carouselImages.length)}
+          className="absolute left-5 top-1/2 -translate-y-1/2 rounded-full bg-[#071B35]/80 p-2 text-white shadow-md transition hover:bg-[#168BDF]"
+        >
+          <ChevronLeft className="h-5 w-5" />
+        </button>
+        <button
+          type="button"
+          aria-label="Next Starlink photo"
+          onClick={() => setCarouselIndex(index => (index + 1) % carouselImages.length)}
+          className="absolute right-5 top-1/2 -translate-y-1/2 rounded-full bg-[#071B35]/80 p-2 text-white shadow-md transition hover:bg-[#168BDF]"
+        >
+          <ChevronRight className="h-5 w-5" />
+        </button>
+        <div className="mt-2 flex justify-center gap-1.5">
+          {carouselImages.map((_, index) => (
+            <button
+              key={index}
+              type="button"
+              aria-label={`Show Starlink photo ${index + 1}`}
+              onClick={() => setCarouselIndex(index)}
+              className={`h-1.5 rounded-full transition-all ${index === carouselIndex ? "w-5 bg-[#168BDF]" : "w-1.5 bg-[#AAB8C9]"}`}
+            />
+          ))}
         </div>
       </section>
 
@@ -332,11 +395,11 @@ export default function Home() {
 
       <section className="mt-4 rounded-[25px] bg-[#071B35] p-5 shadow-[0_5px_18px_rgba(0,0,0,0.35)]">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3 text-xl font-bold text-white"><Database className="h-8 w-8 text-[#168BDF]" />{text.dataUsage}</div>
-          <span className="rounded-full bg-[#071B35] px-4 py-2 text-xl font-bold text-[#168BDF]">24%</span>
+          <div className="flex items-center gap-3 text-sm font-bold text-white"><Database className="h-7 w-7 text-[#168BDF]" />{text.dataUsage}</div>
+          <span className="rounded-full bg-[#071B35] px-3 py-1.5 text-sm font-bold text-[#168BDF]">24%</span>
         </div>
         <div className="mt-4 h-5 overflow-hidden rounded-full bg-[#AAB8C9]/30"><div className="h-full w-[24%] rounded-full bg-[#168BDF]" /></div>
-        <div className="mt-3 flex justify-between text-lg text-[#AAB8C9]"><span>4.8 GB {text.used}</span><span>20 GB {text.total}</span></div>
+        <div className="mt-3 flex justify-between text-sm text-[#AAB8C9]"><span>4.8 GB {text.used}</span><span>20 GB {text.total}</span></div>
       </section>
     </>
   );
@@ -367,7 +430,6 @@ export default function Home() {
         </div>
         <SettingRow icon={<Wifi className="h-6 w-6 text-[#168BDF]" />} title={text.network} value="Airtel" />
         <SettingRow icon={<Signal className="h-6 w-6 text-[#168BDF]" />} title={text.connection} value={text.connected} />
-        <SettingRow icon={<Zap className="h-6 w-6 text-[#168BDF]" />} title={text.telegramApprovals} value={text.enabled} />
       </div>
     </>
   );
@@ -424,7 +486,7 @@ export default function Home() {
 }
 
 function MetricCard({ label, value, unit, icon }: { label: string; value: string; unit: string; icon?: React.ReactNode }) {
-  return <div className="min-h-[150px] rounded-[25px] bg-[#071B35] p-5 shadow-[0_5px_18px_rgba(0,0,0,0.35)]"><div className="flex items-start justify-between"><p className="text-base font-medium tracking-wide text-[#AAB8C9]">{label}</p>{icon}</div><p className="mt-4 text-[42px] font-extrabold leading-none tracking-tight text-white">{value}</p><p className="mt-2 text-2xl text-[#AAB8C9]">{unit}</p></div>;
+  return <div className="min-h-[150px] rounded-[25px] bg-[#071B35] p-5 shadow-[0_5px_18px_rgba(0,0,0,0.35)]"><div className="flex items-start justify-between"><p className="text-xs font-medium tracking-wide text-[#AAB8C9]">{label}</p>{icon}</div><p className="mt-4 text-[28px] font-extrabold leading-none tracking-tight text-white">{value}</p><p className="mt-2 text-lg text-[#AAB8C9]">{unit}</p></div>;
 }
 
 function SettingRow({ icon, title, value }: { icon: React.ReactNode; title: string; value: string }) {
