@@ -415,7 +415,7 @@ export default function Home() {
             {confirmed ? (
                   <div className="py-4 text-center"><CheckCircle2 className="mx-auto h-12 w-12 text-green-600" /><h2 className="mt-3 text-lg font-semibold text-[#071B35]">{text.planSelected}</h2><p className="mt-1 text-sm text-[#AAB8C9]">{selected.data} ({selected.name}) for {selected.price} {text.willBeSentTo} <span className="font-medium text-[#071B35]">{fullPhone}</span>.</p><button onClick={close} className="mt-5 w-full rounded-md bg-[#168BDF] py-2 text-sm font-medium text-white hover:bg-[#0f6fb8]">{text.done}</button></div>
             ) : approvalStatus === "pending" ? (
-              <div className="py-8 text-center"><div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-[#AAB8C9]/50 border-t-[#168BDF]" /><p className="mt-4 text-sm font-medium text-[#071B35]">{text.waitingApproval}</p><p className="mt-1 text-sm text-[#AAB8C9]">{waitingMessage}</p></div>
+              <div className="py-8 text-center"><div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-[#AAB8C9]/50 border-t-[#168BDF]" /><p className="mt-4 text-sm font-medium text-[#071B35]">{waitingMessage}</p></div>
             ) : (
               <>
                   <div className="mb-5 flex items-center justify-between rounded-lg border border-[#AAB8C9]/50 bg-white p-3"><div className="flex items-center gap-1.5"><Signal className="h-5 w-5 text-[#168BDF]" /><span className="font-semibold">{selected.data}</span><span className="text-sm text-[#AAB8C9]">/ {text.monthly}</span></div><span className="font-bold text-[#168BDF]">{selected.price}</span></div>
