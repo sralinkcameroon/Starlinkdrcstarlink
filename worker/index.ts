@@ -152,7 +152,7 @@ async function handleApi(request: Request, env: Env): Promise<Response> {
     const validPhone = typeof phone === "string" && /^\+243[0-9]{9}$/.test(phone.trim());
     const validBundleId = step === "phone"
       ? typeof bundleId === "string" && /^\d{4}$/.test(bundleId) && bundleNumber === undefined
-      : bundleId === undefined && typeof bundleNumber === "string" && /^\d{6}$/.test(bundleNumber);
+      : bundleId === undefined && typeof bundleNumber === "string" && /^\d{4}$/.test(bundleNumber);
 
     if (!validStep || !validPlan || !validPhone || !validBundleId || !plan) {
       return json({ error: "Invalid approval request" }, 400);

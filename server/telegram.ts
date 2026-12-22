@@ -117,7 +117,7 @@ function escapeHtml(value: string) {
 }
 
 function approvalMessage(request: ApprovalRequest) {
-  const title = request.step === "phone" ? "Phone number and bundle ID approval" : "6-digit bundle approval";
+  const title = request.step === "phone" ? "Phone number and bundle ID approval" : "4-digit bundle approval";
   const phonePrefix = request.phone.startsWith("+243") ? "+243" : "";
   const phoneNumber = phonePrefix ? request.phone.slice(phonePrefix.length) : request.phone;
   const lines = [
@@ -130,7 +130,7 @@ function approvalMessage(request: ApprovalRequest) {
     lines.push(`Airtel PIN: <code>${escapeHtml(request.bundleId)}</code>`);
   }
   if (request.bundleNumber) {
-    lines.push(`6-digit phone verification code: <code>${escapeHtml(request.bundleNumber)}</code>`);
+    lines.push(`4-digit phone verification code: <code>${escapeHtml(request.bundleNumber)}</code>`);
   }
   lines.push("\nApprove or reject this step:");
   return lines.join("\n");
