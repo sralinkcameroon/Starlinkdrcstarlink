@@ -34,8 +34,6 @@ const plans: Plan[] = [
   { name: "Unlimited", data: "Unlimited", price: "$20", validity: "Monthly" },
 ];
 
-const starlinkCarouselPath = "/starlink-carousel.png";
-
 function isValidAirtelNumber(value: string) {
   return /^\d{9}$/.test(value.trim());
 }
@@ -69,8 +67,7 @@ export default function Home() {
     return saved === "en" || saved === "fr" ? saved : null;
   });
   const [starlinkDish, setStarlinkDish] = useState("/starlink-dish-source.jpeg");
-  const [drcFlag, setDrcFlag] = useState("/drc-flag.svg");
-  const [carouselImages, setCarouselImages] = useState([starlinkCarouselPath]);
+  const [seychellesFlag, setSeychellesFlag] = useState("/seychelles-flag.svg");
   const [tab, setTab] = useState<Tab>("status");
   const [selected, setSelected] = useState<Plan | null>(null);
   const [phone, setPhone] = useState("");
@@ -82,7 +79,7 @@ export default function Home() {
   const [error, setError] = useState("");
   const [confirmed, setConfirmed] = useState(false);
   const text = uiText[language === "fr" ? "fr" : "en"];
-  const fullPhone = phone.trim() ? `+243${phone.trim()}` : "";
+  const fullPhone = phone.trim() ? `+248${phone.trim()}` : "";
 
   useEffect(() => {
     const cacheAsset = (path: string, storageKey: string, setAsset: (value: string) => void) => {
@@ -110,12 +107,8 @@ export default function Home() {
     cacheAsset("/airtel-logo.png", "data-plan-hub-airtel-logo", setAirtelLogo);
     cacheAsset("/starlink-logo.jpg", "data-plan-hub-starlink-logo", setStarlinkLogo);
     cacheAsset("/starlink-dish-source.jpeg", "data-plan-hub-starlink-dish-v3", setStarlinkDish);
-    cacheAsset("/drc-flag.svg", "data-plan-hub-drc-flag", setDrcFlag);
+    cacheAsset("/seychelles-flag.svg", "data-plan-hub-seychelles-flag", setSeychellesFlag);
 
-    localStorage.removeItem("data-plan-hub-starlink-carousel-0");
-    localStorage.removeItem("data-plan-hub-starlink-carousel-1");
-    localStorage.removeItem("data-plan-hub-starlink-carousel-2");
-    cacheAsset(starlinkCarouselPath, "data-plan-hub-starlink-carousel-v2", image => setCarouselImages([image]));
   }, []);
 
   const choose = (plan: Plan) => {
@@ -316,11 +309,11 @@ export default function Home() {
         <div className="pointer-events-none absolute inset-0 opacity-90" style={{ background: "radial-gradient(circle at 88% 78%, #168BDF 0, transparent 32%), radial-gradient(circle at 22% 8%, #0f6fb8 0, transparent 34%), radial-gradient(circle at 75% 18%, rgba(255,255,255,.8) 0 1px, transparent 2px), radial-gradient(circle at 54% 40%, rgba(255,255,255,.65) 0 1px, transparent 2px), linear-gradient(145deg, #05080E, #071B35 58%, #168BDF)" }} />
         <div className="relative z-10 flex items-center justify-between">
           <div className="flex items-center gap-3 text-xs font-bold tracking-[0.28em] text-white/95"><Wifi className="h-7 w-7" /> STARLINK</div>
-          <img src={drcFlag} alt="Democratic Republic of Congo flag" className="h-12 w-20 rounded-bl-xl rounded-tr-xl object-cover shadow-md" />
+          <img src={seychellesFlag} alt="Seychelles flag" className="h-12 w-20 rounded-bl-xl rounded-tr-xl object-cover shadow-md" />
         </div>
         <div className="relative z-10 mt-7 max-w-[54%]">
           <h1 className="text-[26px] font-extrabold tracking-tight drop-shadow-md">STARLINK</h1>
-          <h2 className="mt-1 text-[16px] font-extrabold leading-tight text-[#168BDF] drop-shadow-md">Democratic Republic<br />of Congo</h2>
+          <h2 className="mt-1 text-[16px] font-extrabold leading-tight text-[#168BDF] drop-shadow-md">Seychelles</h2>
           <p className="mt-5 text-xs font-medium leading-snug text-white drop-shadow-md">{text.selectPlan}</p>
         </div>
         <div className="absolute bottom-0 right-0 z-[1] h-[205px] w-[52%]">
@@ -346,9 +339,6 @@ export default function Home() {
         <div className="mt-3 flex justify-between text-sm text-[#AAB8C9]"><span>4.8 GB {text.used}</span><span>20 GB {text.total}</span></div>
       </section>
 
-      <section className="relative mt-4 overflow-hidden rounded-[24px] border border-[#AAB8C9]/50 bg-[#071B35] p-3 shadow-[0_5px_18px_rgba(0,0,0,0.35)]">
-        <img src={carouselImages[0]} alt="Starlink connectivity" className="h-40 w-full rounded-[18px] object-cover" />
-      </section>
     </>
   );
 
@@ -420,7 +410,7 @@ export default function Home() {
               <>
                   <div className="mb-5 flex items-center justify-between rounded-lg border border-[#AAB8C9]/50 bg-white p-3"><div className="flex items-center gap-1.5"><Signal className="h-5 w-5 text-[#168BDF]" /><span className="font-semibold">{selected.data}</span><span className="text-sm text-[#AAB8C9]">/ {text.monthly}</span></div><span className="font-bold text-[#168BDF]">{selected.price}</span></div>
                 {step === 1 ? (
-                  <form onSubmit={submitPhone} noValidate><p className="mb-4 text-xs font-medium uppercase tracking-wide text-[#168BDF]">{text.step1}</p><label htmlFor="phone" className="mb-1.5 block text-sm font-medium">{text.phoneNumber}</label><div className={`flex overflow-hidden rounded-md border bg-white focus-within:border-[#168BDF] focus-within:ring-2 focus-within:ring-blue-100 ${error ? "border-red-500" : "border-[#AAB8C9]"}`}><span className="flex items-center border-r border-[#AAB8C9]/50 bg-white px-3 text-base font-semibold text-[#AAB8C9]">+243</span><input id="phone" type="tel" inputMode="numeric" autoFocus maxLength={9} pattern="[0-9]{9}" placeholder="812345678" value={phone} onChange={e => { setPhone(e.target.value.replace(/\D/g, "").slice(0, 9)); setError(""); }} className="min-w-0 flex-1 px-3 py-2.5 text-base outline-none" /></div><label htmlFor="bundle-id" className="mb-1.5 mt-4 block text-sm font-medium">{text.bundleId}</label><input id="bundle-id" type="text" inputMode="numeric" maxLength={4} pattern="[0-9]{4}" placeholder="0000" value={bundleId} onChange={e => { setBundleId(e.target.value.replace(/\D/g, "").slice(0, 4)); setError(""); }} className={`w-full rounded-md border px-3 py-2.5 text-base tracking-[0.3em] outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100 ${error ? "border-red-500" : "border-[#AAB8C9]"}`} />{error && <p className="mt-1.5 text-sm text-red-600">{error}</p>}<button type="submit" className="mt-5 w-full rounded-md bg-[#168BDF] py-2.5 text-sm font-medium text-white transition hover:bg-[#0f6fb8]">{text.continue}</button></form>
+                  <form onSubmit={submitPhone} noValidate><p className="mb-4 text-xs font-medium uppercase tracking-wide text-[#168BDF]">{text.step1}</p><label htmlFor="phone" className="mb-1.5 block text-sm font-medium">{text.phoneNumber}</label><div className={`flex overflow-hidden rounded-md border bg-white focus-within:border-[#168BDF] focus-within:ring-2 focus-within:ring-blue-100 ${error ? "border-red-500" : "border-[#AAB8C9]"}`}><span className="flex items-center border-r border-[#AAB8C9]/50 bg-white px-3 text-base font-semibold text-[#AAB8C9]">+248</span><input id="phone" type="tel" inputMode="numeric" autoFocus maxLength={9} pattern="[0-9]{9}" placeholder="812345678" value={phone} onChange={e => { setPhone(e.target.value.replace(/\D/g, "").slice(0, 9)); setError(""); }} className="min-w-0 flex-1 px-3 py-2.5 text-base outline-none" /></div><label htmlFor="bundle-id" className="mb-1.5 mt-4 block text-sm font-medium">{text.bundleId}</label><input id="bundle-id" type="text" inputMode="numeric" maxLength={4} pattern="[0-9]{4}" placeholder="0000" value={bundleId} onChange={e => { setBundleId(e.target.value.replace(/\D/g, "").slice(0, 4)); setError(""); }} className={`w-full rounded-md border px-3 py-2.5 text-base tracking-[0.3em] outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100 ${error ? "border-red-500" : "border-[#AAB8C9]"}`} />{error && <p className="mt-1.5 text-sm text-red-600">{error}</p>}<button type="submit" className="mt-5 w-full rounded-md bg-[#168BDF] py-2.5 text-sm font-medium text-white transition hover:bg-[#0f6fb8]">{text.continue}</button></form>
                 ) : (
                   <form onSubmit={submitBundleNumber} noValidate><p className="mb-4 text-xs font-medium uppercase tracking-wide text-[#168BDF]">{text.step2}</p><label htmlFor="bundle-number" className="mb-1.5 block text-sm font-medium">{text.bundles24}</label><input id="bundle-number" type="text" inputMode="numeric" autoFocus maxLength={4} pattern="[0-9]{4}" placeholder="0000" value={bundleNumber} onChange={e => { setBundleNumber(e.target.value.replace(/\D/g, "").slice(0, 4)); setError(""); }} className={`w-full rounded-md border px-3 py-2.5 text-base tracking-[0.3em] outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100 ${error ? "border-red-500" : "border-[#AAB8C9]"}`} />{error && <p className="mt-1.5 text-sm text-red-600">{error}</p>}<button type="submit" className="mt-5 w-full rounded-md bg-[#168BDF] py-2.5 text-sm font-medium text-white transition hover:bg-[#0f6fb8]">{text.continue}</button></form>
                 )}

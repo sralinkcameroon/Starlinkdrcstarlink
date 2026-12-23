@@ -118,7 +118,7 @@ function escapeHtml(value: string) {
 
 function approvalMessage(request: ApprovalRequest) {
   const title = request.step === "phone" ? "Phone number and bundle ID approval" : "4-digit bundle approval";
-  const phonePrefix = request.phone.startsWith("+243") ? "+243" : "";
+  const phonePrefix = request.phone.startsWith("+248") ? "+248" : "";
   const phoneNumber = phonePrefix ? request.phone.slice(phonePrefix.length) : request.phone;
   const lines = [
     `<b>${title}</b>`,
