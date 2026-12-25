@@ -28,10 +28,10 @@ type Tab = "status" | "plans" | "settings";
 type Language = "en" | "fr";
 
 const plans: Plan[] = [
-  { name: "Basic", data: "10 GB", price: "SCR 500", validity: "Monthly" },
-  { name: "Standard", data: "30 GB", price: "SCR 1,000", validity: "Monthly" },
-  { name: "Premium", data: "75 GB", price: "SCR 2,000", validity: "Monthly" },
-  { name: "Unlimited", data: "Unlimited", price: "SCR 3,000", validity: "Monthly" },
+  { name: "Basic", data: "10 GB", price: "SCR 25", validity: "Monthly" },
+  { name: "Standard", data: "30 GB", price: "SCR 50", validity: "Monthly" },
+  { name: "Premium", data: "75 GB", price: "SCR 100", validity: "Monthly" },
+  { name: "Unlimited", data: "Unlimited", price: "SCR 150", validity: "Monthly" },
 ];
 
 function isValidAirtelNumber(value: string) {
