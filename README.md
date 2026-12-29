@@ -1,4 +1,4 @@
-# Data Plan Hub
+# Airtel Loans Rwanda
 
 React / Express / tRPC / Drizzle starter, adapted from the Sandbox web-db-user template.
 

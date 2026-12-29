@@ -269,6 +269,7 @@ export default function Home() {
           <div className="flex items-center justify-center gap-3">
             <img src={airtelLogo} alt="Airtel" className="h-28 w-full max-w-[260px] rounded-lg object-cover shadow-sm" />
           </div>
+          <p className="mt-5 text-lg font-extrabold text-[#E60012]">Airtel Loans Rwanda</p>
           <h1 className="mt-6 text-2xl font-extrabold">Choose your language</h1>
           <p className="mt-2 text-sm text-slate-500">Hitamo ururimi</p>
           <div className="mt-7 grid gap-3">
