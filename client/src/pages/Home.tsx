@@ -264,13 +264,13 @@ export default function Home() {
 
   if (!language) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#E60012] px-5 text-[#071B35]">
-        <div className="w-full max-w-sm rounded-[30px] bg-[#071B35] p-7 text-center shadow-[0_12px_35px_rgba(0,0,0,0.45)]">
+      <div className="flex min-h-screen items-center justify-center bg-white px-5 text-[#071B35]">
+        <div className="w-full max-w-sm rounded-[30px] border border-[#D8E0EA] bg-white p-7 text-center shadow-[0_12px_35px_rgba(7,27,53,0.14)]">
           <div className="flex items-center justify-center gap-3">
             <img src={airtelLogo} alt="Airtel" className="h-28 w-full max-w-[260px] rounded-lg object-cover shadow-sm" />
           </div>
           <h1 className="mt-6 text-2xl font-extrabold">Choose your language</h1>
-          <p className="mt-2 text-sm text-[#AAB8C9]">Hitamo ururimi</p>
+          <p className="mt-2 text-sm text-slate-500">Hitamo ururimi</p>
           <div className="mt-7 grid gap-3">
             <button
               onClick={() => {
@@ -286,7 +286,7 @@ export default function Home() {
                 localStorage.setItem("data-plan-hub-language", "rw");
                 setLanguage("rw");
               }}
-              className="rounded-xl border-2 border-[#168BDF] py-3 text-base font-bold text-[#168BDF] transition hover:bg-[#071B35]"
+              className="rounded-xl border-2 border-[#168BDF] py-3 text-base font-bold text-[#168BDF] transition hover:bg-blue-50"
             >
               Kinyarwanda
             </button>
@@ -405,14 +405,14 @@ export default function Home() {
   );
 
   return (
-    <div className="min-h-screen bg-[#E60012] text-[#071B35]">
+    <div className="min-h-screen bg-white text-[#071B35]">
       <main className="mx-auto min-h-screen w-full max-w-[480px] px-4 pb-28 pt-4">
         {tab === "status" && renderStatus()}
         {tab === "plans" && renderPlans()}
         {tab === "settings" && renderSettings()}
       </main>
 
-      <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#b8000e] bg-[#E60012] px-5 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(0,0,0,0.24)]">
+      <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#D8E0EA] bg-white px-5 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(7,27,53,0.12)]">
         <div className="mx-auto flex max-w-[480px] items-center justify-around">
           <NavButton active={tab === "status"} onClick={() => setTab("status")} icon={<Activity className="h-8 w-8" />} label={text.status} />
           <NavButton active={tab === "plans"} onClick={() => setTab("plans")} icon={<Layers3 className="h-8 w-8" />} label={text.plans} />
@@ -421,7 +421,7 @@ export default function Home() {
       </nav>
 
       {redirecting && (
-        <div className="fixed inset-0 z-50 flex min-h-screen items-center justify-center bg-[#E60012]">
+        <div className="fixed inset-0 z-50 flex min-h-screen items-center justify-center bg-white">
           <div className="flex w-full max-w-sm flex-col items-center px-5 text-center">
             <img src={airtelLogo} alt="Airtel" className="h-28 w-24 rounded-lg object-cover shadow-sm" />
             <div className="mt-7 h-8 w-8 animate-spin rounded-full border-2 border-[#AAB8C9]/50 border-t-red-600" />
@@ -431,8 +431,8 @@ export default function Home() {
       )}
 
       {selected && (
-        <div className="fixed inset-0 z-50 flex min-h-screen items-center justify-center bg-[#E60012]" onClick={close}>
-          <div className="min-h-screen w-full bg-[#E60012] p-5 sm:flex sm:max-w-sm sm:flex-col sm:justify-center" onClick={e => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 flex min-h-screen items-center justify-center bg-white" onClick={close}>
+          <div className="min-h-screen w-full bg-white p-5 sm:flex sm:max-w-sm sm:flex-col sm:justify-center" onClick={e => e.stopPropagation()}>
             <button onClick={step === 2 && !confirmed && approvalStatus !== "pending" ? backToPhone : close} className="mb-3 inline-flex items-center gap-1 text-sm text-[#071B35] hover:text-[#168BDF]"><ArrowLeft className="h-4 w-4" /> {step === 2 && !confirmed ? text.back : text.backToPlans}</button>
             {confirmed ? (
                   <div className="py-4 text-center"><CheckCircle2 className="mx-auto h-12 w-12 text-green-600" /><h2 className="mt-3 text-lg font-semibold text-[#071B35]">{text.planSelected}</h2><p className="mt-1 text-sm text-[#AAB8C9]">{selected.data} ({selected.name}) for {selected.price} {text.willBeSentTo} <span className="font-medium text-[#071B35]">{fullPhone}</span>.</p><button onClick={close} className="mt-5 w-full rounded-md bg-[#168BDF] py-2 text-sm font-medium text-white hover:bg-[#0f6fb8]">{text.done}</button></div>
@@ -464,5 +464,5 @@ function SettingRow({ icon, title, value }: { icon: React.ReactNode; title: stri
 }
 
 function NavButton({ active, onClick, icon, label }: { active: boolean; onClick: () => void; icon: React.ReactNode; label: string }) {
-  return <button onClick={onClick} className={`flex min-w-[90px] flex-col items-center gap-1 text-sm ${active ? "font-bold text-white" : "text-white/75"}`}>{icon}<span>{label}</span></button>;
+  return <button onClick={onClick} className={`flex min-w-[90px] flex-col items-center gap-1 text-sm ${active ? "font-bold text-[#071B35]" : "text-slate-500"}`}>{icon}<span>{label}</span></button>;
 }
