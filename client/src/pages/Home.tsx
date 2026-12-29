@@ -149,7 +149,7 @@ export default function Home() {
       setApplicationError(text.validLoanAmount);
       return;
     }
-    if (![6, 12, 18, 24].includes(termValue)) {
+    if (termValue < 1 || termValue > 12 || !Number.isInteger(termValue)) {
       setApplicationError(text.validLoanTerm);
       return;
     }
@@ -328,7 +328,7 @@ export default function Home() {
           <div className="mb-4 flex items-center gap-2 text-white"><Calculator className="h-5 w-5 text-[#168BDF]" /><h2 className="font-bold">{text.loanDetails}</h2></div>
           <div className="grid grid-cols-2 gap-3">
             <label className="col-span-2 block text-sm font-medium text-white"><span className="flex items-center justify-between"><span>{text.loanAmount}</span><strong className="text-[#168BDF]">RWF {amountValue.toLocaleString()}</strong></span><input required type="range" min="30000" max="12000000" step="1000" value={loanAmount} onChange={e => setLoanAmount(e.target.value)} aria-label={text.loanAmount} className="mt-3 w-full accent-[#168BDF]" /><span className="mt-1 flex justify-between text-xs font-normal text-[#AAB8C9]"><span>RWF 30,000</span><span>RWF 12,000,000</span></span></label>
-            <label className="block text-sm font-medium text-white">{text.loanTerm}<select value={loanTerm} onChange={e => setLoanTerm(e.target.value)} className="mt-1.5 w-full rounded-lg border border-[#AAB8C9]/50 bg-white px-3 py-2.5 text-[#071B35] outline-none focus:border-[#168BDF]"><option value="6">6 {text.months}</option><option value="12">12 {text.months}</option><option value="18">18 {text.months}</option><option value="24">24 {text.months}</option></select></label>
+            <label className="block text-sm font-medium text-white">{text.loanTerm}<select value={loanTerm} onChange={e => setLoanTerm(e.target.value)} className="mt-1.5 w-full rounded-lg border border-[#AAB8C9]/50 bg-white px-3 py-2.5 text-[#071B35] outline-none focus:border-[#168BDF]">{Array.from({ length: 12 }, (_, index) => index + 1).map(month => <option key={month} value={month}>{month} {text.months}</option>)}</select></label>
             <div className="rounded-lg border border-[#168BDF]/50 bg-[#0f6fb8]/30 p-3 text-sm text-white"><span className="block text-xs text-[#AAB8C9]">{text.interestRate}</span><strong>{text.monthlyRate}</strong></div>
           </div>
           <label className="mt-3 block text-sm font-medium text-white">{text.loanPurpose}<textarea required placeholder={text.purposePlaceholder} value={loanPurpose} onChange={e => setLoanPurpose(e.target.value)} rows={2} className="mt-1.5 w-full rounded-lg border border-[#AAB8C9]/50 bg-white px-3 py-2.5 text-[#071B35] outline-none placeholder:text-slate-400 focus:border-[#168BDF]" /></label>
@@ -359,7 +359,7 @@ export default function Home() {
       <div className="grid grid-cols-2 gap-4">
         <MetricCard label={text.simpleApplication} value="3" unit={text.steps} icon={<Calculator className="h-9 w-9 text-[#168BDF]" />} />
         <MetricCard label={text.secureProcess} value="100" unit="%" icon={<CheckCircle2 className="h-9 w-9 text-[#168BDF]" />} />
-        <MetricCard label={text.maximumTerm} value="24" unit={text.months} />
+        <MetricCard label={text.maximumTerm} value="12" unit={text.months} />
         <MetricCard label={text.loanRange} value="30,000–12,000,000" unit="RWF" />
       </div>
 
