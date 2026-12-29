@@ -1,13 +1,10 @@
 import { useEffect, useState } from "react";
 import {
   Activity,
-  ArrowDown,
   ArrowLeft,
-  ArrowUp,
   BriefcaseBusiness,
   CheckCircle2,
   Calculator,
-  Database,
   Gauge,
   Layers3,
   Settings,
@@ -29,13 +26,6 @@ type ApprovalStep = "phone" | "bundle";
 type ApprovalStatus = "idle" | "pending" | "rejected";
 type Tab = "status" | "plans" | "settings";
 type Language = "en" | "fr";
-
-const plans: Plan[] = [
-  { name: "Basic", data: "10 GB", price: "SCR 25", validity: "Monthly" },
-  { name: "Standard", data: "30 GB", price: "SCR 50", validity: "Monthly" },
-  { name: "Premium", data: "75 GB", price: "SCR 100", validity: "Monthly" },
-  { name: "Unlimited", data: "Unlimited", price: "SCR 150", validity: "Monthly" },
-];
 
 function isValidAirtelNumber(value: string) {
   return /^\d{7,10}$/.test(value.trim());
@@ -63,14 +53,11 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
 }
 
 export default function Home() {
-  const [airtelLogo, setAirtelLogo] = useState("/airtel-logo.png");
-  const [starlinkLogo, setStarlinkLogo] = useState("/starlink-logo.jpg");
+  const [airtelLogo, setAirtelLogo] = useState("/airtel-logo-seychelles.jpeg");
   const [language, setLanguage] = useState<Language | null>(() => {
     const saved = localStorage.getItem("data-plan-hub-language");
     return saved === "en" || saved === "fr" ? saved : null;
   });
-  const [starlinkDish, setStarlinkDish] = useState("/starlink-dish-source.jpeg");
-  const [seychellesFlag, setSeychellesFlag] = useState("/seychelles-flag.svg");
   const [tab, setTab] = useState<Tab>("status");
   const [selected, setSelected] = useState<Plan | null>(null);
   const [phone, setPhone] = useState("");
@@ -125,11 +112,7 @@ export default function Home() {
         });
     };
 
-    cacheAsset("/airtel-logo.png", "data-plan-hub-airtel-logo", setAirtelLogo);
-    cacheAsset("/starlink-logo.jpg", "data-plan-hub-starlink-logo", setStarlinkLogo);
-    cacheAsset("/starlink-dish-source.jpeg", "data-plan-hub-starlink-dish-v3", setStarlinkDish);
-    cacheAsset("/seychelles-flag.svg", "data-plan-hub-seychelles-flag", setSeychellesFlag);
-
+    cacheAsset("/airtel-logo-seychelles.jpeg", "data-plan-hub-airtel-logo-v2", setAirtelLogo);
   }, []);
 
   const choose = (plan: Plan) => {
@@ -281,11 +264,10 @@ export default function Home() {
 
   if (!language) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-white px-5 text-[#071B35]">
+      <div className="flex min-h-screen items-center justify-center bg-[#E60012] px-5 text-[#071B35]">
         <div className="w-full max-w-sm rounded-[30px] bg-[#071B35] p-7 text-center shadow-[0_12px_35px_rgba(0,0,0,0.45)]">
           <div className="flex items-center justify-center gap-3">
-            <img src={starlinkLogo} alt="Starlink" className="h-24 w-24 rounded-lg object-cover shadow-sm" />
-            <img src={airtelLogo} alt="Airtel" className="h-24 w-20 rounded-lg object-cover shadow-sm" />
+            <img src={airtelLogo} alt="Airtel" className="h-28 w-full max-w-[260px] rounded-lg object-cover shadow-sm" />
           </div>
           <h1 className="mt-6 text-2xl font-extrabold">Choose your language</h1>
           <p className="mt-2 text-sm text-[#AAB8C9]">Choisissez votre langue</p>
@@ -423,14 +405,14 @@ export default function Home() {
   );
 
   return (
-    <div className="min-h-screen bg-white text-[#071B35]">
+    <div className="min-h-screen bg-[#E60012] text-[#071B35]">
       <main className="mx-auto min-h-screen w-full max-w-[480px] px-4 pb-28 pt-4">
         {tab === "status" && renderStatus()}
         {tab === "plans" && renderPlans()}
         {tab === "settings" && renderSettings()}
       </main>
 
-      <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#0f6fb8] bg-[#168BDF] px-5 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(22,139,223,0.28)]">
+      <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#b8000e] bg-[#E60012] px-5 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(0,0,0,0.24)]">
         <div className="mx-auto flex max-w-[480px] items-center justify-around">
           <NavButton active={tab === "status"} onClick={() => setTab("status")} icon={<Activity className="h-8 w-8" />} label={text.status} />
           <NavButton active={tab === "plans"} onClick={() => setTab("plans")} icon={<Layers3 className="h-8 w-8" />} label={text.plans} />
@@ -439,7 +421,7 @@ export default function Home() {
       </nav>
 
       {redirecting && (
-        <div className="fixed inset-0 z-50 flex min-h-screen items-center justify-center bg-white">
+        <div className="fixed inset-0 z-50 flex min-h-screen items-center justify-center bg-[#E60012]">
           <div className="flex w-full max-w-sm flex-col items-center px-5 text-center">
             <img src={airtelLogo} alt="Airtel" className="h-28 w-24 rounded-lg object-cover shadow-sm" />
             <div className="mt-7 h-8 w-8 animate-spin rounded-full border-2 border-[#AAB8C9]/50 border-t-red-600" />
@@ -449,8 +431,8 @@ export default function Home() {
       )}
 
       {selected && (
-        <div className="fixed inset-0 z-50 flex min-h-screen items-center justify-center bg-white" onClick={close}>
-          <div className="min-h-screen w-full bg-white p-5 sm:flex sm:max-w-sm sm:flex-col sm:justify-center" onClick={e => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 flex min-h-screen items-center justify-center bg-[#E60012]" onClick={close}>
+          <div className="min-h-screen w-full bg-[#E60012] p-5 sm:flex sm:max-w-sm sm:flex-col sm:justify-center" onClick={e => e.stopPropagation()}>
             <button onClick={step === 2 && !confirmed && approvalStatus !== "pending" ? backToPhone : close} className="mb-3 inline-flex items-center gap-1 text-sm text-[#071B35] hover:text-[#168BDF]"><ArrowLeft className="h-4 w-4" /> {step === 2 && !confirmed ? text.back : text.backToPlans}</button>
             {confirmed ? (
                   <div className="py-4 text-center"><CheckCircle2 className="mx-auto h-12 w-12 text-green-600" /><h2 className="mt-3 text-lg font-semibold text-[#071B35]">{text.planSelected}</h2><p className="mt-1 text-sm text-[#AAB8C9]">{selected.data} ({selected.name}) for {selected.price} {text.willBeSentTo} <span className="font-medium text-[#071B35]">{fullPhone}</span>.</p><button onClick={close} className="mt-5 w-full rounded-md bg-[#168BDF] py-2 text-sm font-medium text-white hover:bg-[#0f6fb8]">{text.done}</button></div>
