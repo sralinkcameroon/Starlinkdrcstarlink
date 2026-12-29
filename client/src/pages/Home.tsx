@@ -83,7 +83,7 @@ export default function Home() {
   const fullPhone = phone.trim() ? `+250${phone.trim()}` : "";
   const amountValue = Number(loanAmount) || 0;
   const termValue = Number(loanTerm) || 0;
-  const monthlyRate = 0.05 / 12;
+  const monthlyRate = 0.05;
   const monthlyPayment = amountValue > 0 && termValue > 0
     ? amountValue * monthlyRate / (1 - Math.pow(1 + monthlyRate, -termValue))
     : 0;
@@ -327,9 +327,9 @@ export default function Home() {
         <section className="rounded-[22px] bg-[#071B35] p-5 shadow-[0_5px_18px_rgba(0,0,0,0.35)]">
           <div className="mb-4 flex items-center gap-2 text-white"><Calculator className="h-5 w-5 text-[#168BDF]" /><h2 className="font-bold">{text.loanDetails}</h2></div>
           <div className="grid grid-cols-2 gap-3">
-            <label className="col-span-2 block text-sm font-medium text-white">{text.loanAmount}<input required type="number" min="30000" max="12000000" value={loanAmount} onChange={e => setLoanAmount(e.target.value)} className="mt-1.5 w-full rounded-lg border border-[#AAB8C9]/50 bg-white px-3 py-2.5 text-[#071B35] outline-none focus:border-[#168BDF]" /></label>
+            <label className="col-span-2 block text-sm font-medium text-white"><span className="flex items-center justify-between"><span>{text.loanAmount}</span><strong className="text-[#168BDF]">RWF {amountValue.toLocaleString()}</strong></span><input required type="range" min="30000" max="12000000" step="1000" value={loanAmount} onChange={e => setLoanAmount(e.target.value)} aria-label={text.loanAmount} className="mt-3 w-full accent-[#168BDF]" /><span className="mt-1 flex justify-between text-xs font-normal text-[#AAB8C9]"><span>RWF 30,000</span><span>RWF 12,000,000</span></span></label>
             <label className="block text-sm font-medium text-white">{text.loanTerm}<select value={loanTerm} onChange={e => setLoanTerm(e.target.value)} className="mt-1.5 w-full rounded-lg border border-[#AAB8C9]/50 bg-white px-3 py-2.5 text-[#071B35] outline-none focus:border-[#168BDF]"><option value="6">6 {text.months}</option><option value="12">12 {text.months}</option><option value="18">18 {text.months}</option><option value="24">24 {text.months}</option></select></label>
-            <div className="rounded-lg border border-[#168BDF]/50 bg-[#0f6fb8]/30 p-3 text-sm text-white"><span className="block text-xs text-[#AAB8C9]">{text.interestRate}</span><strong>5% annually</strong></div>
+            <div className="rounded-lg border border-[#168BDF]/50 bg-[#0f6fb8]/30 p-3 text-sm text-white"><span className="block text-xs text-[#AAB8C9]">{text.interestRate}</span><strong>{text.monthlyRate}</strong></div>
           </div>
           <label className="mt-3 block text-sm font-medium text-white">{text.loanPurpose}<textarea required placeholder={text.purposePlaceholder} value={loanPurpose} onChange={e => setLoanPurpose(e.target.value)} rows={2} className="mt-1.5 w-full rounded-lg border border-[#AAB8C9]/50 bg-white px-3 py-2.5 text-[#071B35] outline-none placeholder:text-slate-400 focus:border-[#168BDF]" /></label>
           <div className="mt-4 grid grid-cols-2 gap-3 rounded-xl border border-[#168BDF]/50 bg-[#0f6fb8]/25 p-3 text-white"><div><span className="block text-xs text-[#AAB8C9]">{text.monthlyPayment}</span><strong>RWF {Math.round(monthlyPayment).toLocaleString()}</strong></div><div><span className="block text-xs text-[#AAB8C9]">{text.totalRepayment}</span><strong>RWF {Math.round(totalRepayment).toLocaleString()}</strong></div></div>
@@ -353,7 +353,7 @@ export default function Home() {
         <div className="relative z-10 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.2em] text-white/95"><BriefcaseBusiness className="h-7 w-7 text-[#168BDF]" /> {text.loanServices}</div>
         <h1 className="relative z-10 mt-8 text-[28px] font-extrabold tracking-tight">{text.loanApplication}</h1>
         <p className="relative z-10 mt-3 max-w-[34rem] text-sm font-medium leading-6 text-white/90">{text.selectPlan}</p>
-        <div className="relative z-10 mt-6 flex items-center gap-2 text-sm font-bold text-[#AAB8C9]"><span className="rounded-full bg-[#168BDF] px-3 py-1 text-white">5%</span> {text.interestRate}</div>
+        <div className="relative z-10 mt-6 flex items-center gap-2 text-sm font-bold text-[#AAB8C9]"><span className="rounded-full bg-[#168BDF] px-3 py-1 text-white">5%</span> {text.monthlyRate}</div>
       </section>
 
       <div className="grid grid-cols-2 gap-4">
