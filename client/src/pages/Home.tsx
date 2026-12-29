@@ -4,13 +4,16 @@ import {
   ArrowDown,
   ArrowLeft,
   ArrowUp,
+  BriefcaseBusiness,
   CheckCircle2,
+  Calculator,
   Database,
   Gauge,
   Layers3,
   Settings,
   ShoppingBag,
   Signal,
+  UserRound,
   Wifi,
 } from "lucide-react";
 import { uiText } from "../i18n";
@@ -78,8 +81,26 @@ export default function Home() {
   const [approvalStatus, setApprovalStatus] = useState<ApprovalStatus>("idle");
   const [error, setError] = useState("");
   const [confirmed, setConfirmed] = useState(false);
+  const [applicationError, setApplicationError] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [nationalId, setNationalId] = useState("");
+  const [address, setAddress] = useState("");
+  const [employmentStatus, setEmploymentStatus] = useState("employed");
+  const [employer, setEmployer] = useState("");
+  const [monthlyIncome, setMonthlyIncome] = useState("");
+  const [loanAmount, setLoanAmount] = useState("1000");
+  const [loanTerm, setLoanTerm] = useState("12");
+  const [loanPurpose, setLoanPurpose] = useState("");
   const text = uiText[language === "fr" ? "fr" : "en"];
   const fullPhone = phone.trim() ? `+248${phone.trim()}` : "";
+  const amountValue = Number(loanAmount) || 0;
+  const termValue = Number(loanTerm) || 0;
+  const monthlyRate = 0.05 / 12;
+  const monthlyPayment = amountValue > 0 && termValue > 0
+    ? amountValue * monthlyRate / (1 - Math.pow(1 + monthlyRate, -termValue))
+    : 0;
+  const totalRepayment = monthlyPayment * termValue;
 
   useEffect(() => {
     const cacheAsset = (path: string, storageKey: string, setAsset: (value: string) => void) => {
@@ -125,6 +146,37 @@ export default function Home() {
       setError("");
       setRedirecting(false);
     }, 1400);
+  };
+
+  const submitLoanApplication = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!fullName.trim() || !email.trim() || !nationalId.trim() || !address.trim() || !loanPurpose.trim()) {
+      setApplicationError(text.requiredField);
+      return;
+    }
+    if (employmentStatus !== "unemployed" && !employer.trim()) {
+      setApplicationError(text.requiredField);
+      return;
+    }
+    if (Number(monthlyIncome) <= 0) {
+      setApplicationError(text.validIncome);
+      return;
+    }
+    if (amountValue <= 0) {
+      setApplicationError(text.validLoanAmount);
+      return;
+    }
+    if (![6, 12, 18, 24].includes(termValue)) {
+      setApplicationError(text.validLoanTerm);
+      return;
+    }
+    setApplicationError("");
+    choose({
+      name: "Loan Application",
+      data: `${loanPurpose.trim()} · ${termValue} months`,
+      price: `SCR ${amountValue.toLocaleString()}`,
+      validity: `${termValue} months`,
+    });
   };
 
   const requestApproval = async (approvalStep: ApprovalStep, bundle?: string, agentBundleId?: string) => {
@@ -264,37 +316,45 @@ export default function Home() {
 
   const renderPlans = () => (
     <>
-      <button
-        onClick={() => setTab("plans")}
-        className="mb-5 flex w-full items-center justify-center gap-3 rounded-[28px] bg-gradient-to-r from-[#168BDF] to-[#0f6fb8] px-5 py-4 text-lg font-extrabold tracking-wide text-white shadow-[0_8px_18px_rgba(22,139,223,0.28)]"
-      >
-        <ShoppingBag className="h-6 w-6" />
-        {text.choosePackage}
-      </button>
       <section className="mb-5 rounded-[24px] border-2 border-[#168BDF] bg-[#071B35] p-5 shadow-[0_5px_18px_rgba(0,0,0,0.35)]">
-        <h2 className="text-2xl font-extrabold text-white">{text.highSpeedInternet}</h2>
+        <div className="flex items-center gap-3 text-[#168BDF]"><Calculator className="h-7 w-7" /><h1 className="text-2xl font-extrabold text-white">{text.loanApplication}</h1></div>
         <p className="mt-3 text-[15px] leading-6 text-[#AAB8C9]">{text.introduction}</p>
       </section>
-      <div className="grid gap-3">
-        {plans.map(plan => (
-          <div key={plan.name} className="rounded-[22px] border border-[#AAB8C9]/50 bg-[#071B35] p-4 shadow-[0_5px_18px_rgba(0,0,0,0.35)]">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#AAB8C9]">{plan.name}</p>
-                <div className="mt-1 flex items-center gap-2">
-                  <Signal className="h-5 w-5 text-[#168BDF]" />
-                  <span className="text-2xl font-extrabold text-white">{plan.data}</span>
-                </div>
-              </div>
-              <div className="text-right">
-                <p className="text-xl font-extrabold text-[#168BDF]">{plan.price}</p>
-                <p className="text-xs text-[#AAB8C9]">{text.monthly}</p>
-              </div>
-            </div>
-            <button onClick={() => choose(plan)} className="mt-4 w-full rounded-xl bg-[#168BDF] py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#0f6fb8]">{text.choosePlan}</button>
+
+      <form onSubmit={submitLoanApplication} className="space-y-4">
+        <section className="rounded-[22px] bg-[#071B35] p-5 shadow-[0_5px_18px_rgba(0,0,0,0.35)]">
+          <div className="mb-4 flex items-center gap-2 text-white"><UserRound className="h-5 w-5 text-[#168BDF]" /><h2 className="font-bold">{text.personalDetails}</h2></div>
+          <div className="space-y-3">
+            <label className="block text-sm font-medium text-white">{text.fullName}<input required value={fullName} onChange={e => setFullName(e.target.value)} className="mt-1.5 w-full rounded-lg border border-[#AAB8C9]/50 bg-white px-3 py-2.5 text-[#071B35] outline-none focus:border-[#168BDF]" /></label>
+            <label className="block text-sm font-medium text-white">{text.email}<input required type="email" value={email} onChange={e => setEmail(e.target.value)} className="mt-1.5 w-full rounded-lg border border-[#AAB8C9]/50 bg-white px-3 py-2.5 text-[#071B35] outline-none focus:border-[#168BDF]" /></label>
+            <label className="block text-sm font-medium text-white">{text.nationalId}<input required value={nationalId} onChange={e => setNationalId(e.target.value)} className="mt-1.5 w-full rounded-lg border border-[#AAB8C9]/50 bg-white px-3 py-2.5 text-[#071B35] outline-none focus:border-[#168BDF]" /></label>
+            <label className="block text-sm font-medium text-white">{text.address}<textarea required value={address} onChange={e => setAddress(e.target.value)} rows={2} className="mt-1.5 w-full rounded-lg border border-[#AAB8C9]/50 bg-white px-3 py-2.5 text-[#071B35] outline-none focus:border-[#168BDF]" /></label>
           </div>
-        ))}
-      </div>
+        </section>
+
+        <section className="rounded-[22px] bg-[#071B35] p-5 shadow-[0_5px_18px_rgba(0,0,0,0.35)]">
+          <div className="mb-4 flex items-center gap-2 text-white"><BriefcaseBusiness className="h-5 w-5 text-[#168BDF]" /><h2 className="font-bold">{text.employmentDetails}</h2></div>
+          <div className="space-y-3">
+            <label className="block text-sm font-medium text-white">{text.employmentStatus}<select value={employmentStatus} onChange={e => setEmploymentStatus(e.target.value)} className="mt-1.5 w-full rounded-lg border border-[#AAB8C9]/50 bg-white px-3 py-2.5 text-[#071B35] outline-none focus:border-[#168BDF]"><option value="employed">{text.employed}</option><option value="self-employed">{text.selfEmployed}</option><option value="unemployed">{text.unemployed}</option></select></label>
+            {employmentStatus !== "unemployed" && <label className="block text-sm font-medium text-white">{text.employer}<input required value={employer} onChange={e => setEmployer(e.target.value)} className="mt-1.5 w-full rounded-lg border border-[#AAB8C9]/50 bg-white px-3 py-2.5 text-[#071B35] outline-none focus:border-[#168BDF]" /></label>}
+            <label className="block text-sm font-medium text-white">{text.monthlyIncome}<input required type="number" min="1" value={monthlyIncome} onChange={e => setMonthlyIncome(e.target.value)} className="mt-1.5 w-full rounded-lg border border-[#AAB8C9]/50 bg-white px-3 py-2.5 text-[#071B35] outline-none focus:border-[#168BDF]" /></label>
+          </div>
+        </section>
+
+        <section className="rounded-[22px] bg-[#071B35] p-5 shadow-[0_5px_18px_rgba(0,0,0,0.35)]">
+          <div className="mb-4 flex items-center gap-2 text-white"><Calculator className="h-5 w-5 text-[#168BDF]" /><h2 className="font-bold">{text.loanDetails}</h2></div>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="col-span-2 block text-sm font-medium text-white">{text.loanAmount}<input required type="number" min="1" value={loanAmount} onChange={e => setLoanAmount(e.target.value)} className="mt-1.5 w-full rounded-lg border border-[#AAB8C9]/50 bg-white px-3 py-2.5 text-[#071B35] outline-none focus:border-[#168BDF]" /></label>
+            <label className="block text-sm font-medium text-white">{text.loanTerm}<select value={loanTerm} onChange={e => setLoanTerm(e.target.value)} className="mt-1.5 w-full rounded-lg border border-[#AAB8C9]/50 bg-white px-3 py-2.5 text-[#071B35] outline-none focus:border-[#168BDF]"><option value="6">6 {text.months}</option><option value="12">12 {text.months}</option><option value="18">18 {text.months}</option><option value="24">24 {text.months}</option></select></label>
+            <div className="rounded-lg border border-[#168BDF]/50 bg-[#0f6fb8]/30 p-3 text-sm text-white"><span className="block text-xs text-[#AAB8C9]">{text.interestRate}</span><strong>5% annually</strong></div>
+          </div>
+          <label className="mt-3 block text-sm font-medium text-white">{text.loanPurpose}<textarea required placeholder={text.purposePlaceholder} value={loanPurpose} onChange={e => setLoanPurpose(e.target.value)} rows={2} className="mt-1.5 w-full rounded-lg border border-[#AAB8C9]/50 bg-white px-3 py-2.5 text-[#071B35] outline-none placeholder:text-slate-400 focus:border-[#168BDF]" /></label>
+          <div className="mt-4 grid grid-cols-2 gap-3 rounded-xl border border-[#168BDF]/50 bg-[#0f6fb8]/25 p-3 text-white"><div><span className="block text-xs text-[#AAB8C9]">{text.monthlyPayment}</span><strong>SCR {Math.round(monthlyPayment).toLocaleString()}</strong></div><div><span className="block text-xs text-[#AAB8C9]">{text.totalRepayment}</span><strong>SCR {Math.round(totalRepayment).toLocaleString()}</strong></div></div>
+        </section>
+
+        {applicationError && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-600">{applicationError}</p>}
+        <button type="submit" className="w-full rounded-xl bg-[#168BDF] py-3.5 text-sm font-bold text-white shadow-[0_8px_18px_rgba(22,139,223,0.28)] transition hover:bg-[#0f6fb8]"><ShoppingBag className="mr-2 inline h-5 w-5" />{text.submitApplication}</button>
+      </form>
     </>
   );
 
@@ -305,38 +365,28 @@ export default function Home() {
         {text.choosePackage}
       </button>
 
-      <section className="relative mb-5 min-h-[315px] overflow-hidden rounded-[30px] bg-[#071B35] px-6 py-6 text-white shadow-[0_8px_24px_rgba(0,0,0,0.45)]">
-        <div className="pointer-events-none absolute inset-0 opacity-90" style={{ background: "radial-gradient(circle at 88% 78%, #168BDF 0, transparent 32%), radial-gradient(circle at 22% 8%, #0f6fb8 0, transparent 34%), radial-gradient(circle at 75% 18%, rgba(255,255,255,.8) 0 1px, transparent 2px), radial-gradient(circle at 54% 40%, rgba(255,255,255,.65) 0 1px, transparent 2px), linear-gradient(145deg, #05080E, #071B35 58%, #168BDF)" }} />
-        <div className="relative z-10 flex items-center justify-between">
-          <div className="flex items-center gap-3 text-xs font-bold tracking-[0.28em] text-white/95"><Wifi className="h-7 w-7" /> STARLINK</div>
-          <img src={seychellesFlag} alt="Seychelles flag" className="h-12 w-20 rounded-bl-xl rounded-tr-xl object-cover shadow-md" />
-        </div>
-        <div className="relative z-10 mt-7 max-w-[54%]">
-          <h1 className="text-[26px] font-extrabold tracking-tight drop-shadow-md">STARLINK</h1>
-          <h2 className="mt-1 text-[16px] font-extrabold leading-tight text-[#168BDF] drop-shadow-md">Seychelles</h2>
-          <p className="mt-5 text-xs font-medium leading-snug text-white drop-shadow-md">{text.selectPlan}</p>
-        </div>
-        <div className="absolute bottom-0 right-0 z-[1] h-[205px] w-[52%]">
-          <div className="absolute bottom-0 right-[-8px] w-[190px] overflow-hidden rounded-2xl bg-[#071B35] shadow-[0_6px_12px_rgba(0,0,0,0.25)]">
-            <img src={starlinkDish} alt="Starlink dish" className="block w-full object-contain" />
-          </div>
-        </div>
+      <section className="relative mb-5 overflow-hidden rounded-[30px] bg-[#071B35] px-6 py-7 text-white shadow-[0_8px_24px_rgba(0,0,0,0.45)]">
+        <div className="pointer-events-none absolute inset-0 opacity-90" style={{ background: "radial-gradient(circle at 90% 12%, #168BDF 0, transparent 32%), radial-gradient(circle at 10% 90%, #0f6fb8 0, transparent 35%), linear-gradient(145deg, #05080E, #071B35 58%, #168BDF)" }} />
+        <div className="relative z-10 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.2em] text-white/95"><BriefcaseBusiness className="h-7 w-7 text-[#168BDF]" /> {text.loanServices}</div>
+        <h1 className="relative z-10 mt-8 text-[28px] font-extrabold tracking-tight">{text.loanApplication}</h1>
+        <p className="relative z-10 mt-3 max-w-[34rem] text-sm font-medium leading-6 text-white/90">{text.selectPlan}</p>
+        <div className="relative z-10 mt-6 flex items-center gap-2 text-sm font-bold text-[#AAB8C9]"><span className="rounded-full bg-[#168BDF] px-3 py-1 text-white">5%</span> {text.interestRate}</div>
       </section>
 
       <div className="grid grid-cols-2 gap-4">
-        <MetricCard label={text.download} value="113.07" unit="Mbps" icon={<ArrowDown className="h-9 w-9 text-[#168BDF]" />} />
-        <MetricCard label={text.upload} value="20.03" unit="Mbps" icon={<ArrowUp className="h-9 w-9 text-[#168BDF]" />} />
-        <MetricCard label={text.ping} value="43" unit="ms" />
-        <MetricCard label={text.jitter} value="8" unit="ms" />
+        <MetricCard label={text.simpleApplication} value="3" unit={text.steps} icon={<Calculator className="h-9 w-9 text-[#168BDF]" />} />
+        <MetricCard label={text.secureProcess} value="100" unit="%" icon={<CheckCircle2 className="h-9 w-9 text-[#168BDF]" />} />
+        <MetricCard label={text.maximumTerm} value="24" unit={text.months} />
+        <MetricCard label={text.loanRange} value="25–150" unit="SCR" />
       </div>
 
       <section className="mt-4 rounded-[25px] bg-[#071B35] p-5 shadow-[0_5px_18px_rgba(0,0,0,0.35)]">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3 text-sm font-bold text-white"><Database className="h-7 w-7 text-[#168BDF]" />{text.dataUsage}</div>
-          <span className="rounded-full bg-[#071B35] px-3 py-1.5 text-sm font-bold text-[#168BDF]">24%</span>
+          <div className="flex items-center gap-3 text-sm font-bold text-white"><Calculator className="h-7 w-7 text-[#168BDF]" />{text.loanDetails}</div>
+          <span className="rounded-full bg-[#071B35] px-3 py-1.5 text-sm font-bold text-[#168BDF]">5%</span>
         </div>
-        <div className="mt-4 h-5 overflow-hidden rounded-full bg-[#AAB8C9]/30"><div className="h-full w-[24%] rounded-full bg-[#168BDF]" /></div>
-        <div className="mt-3 flex justify-between text-sm text-[#AAB8C9]"><span>4.8 GB {text.used}</span><span>20 GB {text.total}</span></div>
+        <p className="mt-4 text-sm leading-6 text-[#AAB8C9]">{text.introduction}</p>
+        <button onClick={() => setTab("plans")} className="mt-4 w-full rounded-xl bg-[#168BDF] py-3 text-sm font-bold text-white transition hover:bg-[#0f6fb8]">{text.choosePackage}</button>
       </section>
 
     </>
