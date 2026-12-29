@@ -76,11 +76,11 @@ export default function Home() {
   const [employmentStatus, setEmploymentStatus] = useState("employed");
   const [employer, setEmployer] = useState("");
   const [monthlyIncome, setMonthlyIncome] = useState("");
-  const [loanAmount, setLoanAmount] = useState("1000");
+  const [loanAmount, setLoanAmount] = useState("30000");
   const [loanTerm, setLoanTerm] = useState("12");
   const [loanPurpose, setLoanPurpose] = useState("");
   const text = uiText[language === "rw" ? "rw" : "en"];
-  const fullPhone = phone.trim() ? `+248${phone.trim()}` : "";
+  const fullPhone = phone.trim() ? `+250${phone.trim()}` : "";
   const amountValue = Number(loanAmount) || 0;
   const termValue = Number(loanTerm) || 0;
   const monthlyRate = 0.05 / 12;
@@ -145,7 +145,7 @@ export default function Home() {
       setApplicationError(text.validIncome);
       return;
     }
-    if (amountValue <= 0) {
+    if (amountValue < 30000 || amountValue > 12000000) {
       setApplicationError(text.validLoanAmount);
       return;
     }
@@ -157,7 +157,7 @@ export default function Home() {
     choose({
       name: "Loan Application",
       data: `${loanPurpose.trim()} · ${termValue} months`,
-      price: `SCR ${amountValue.toLocaleString()}`,
+      price: `RWF ${amountValue.toLocaleString()}`,
       validity: `${termValue} months`,
     });
   };
@@ -326,12 +326,12 @@ export default function Home() {
         <section className="rounded-[22px] bg-[#071B35] p-5 shadow-[0_5px_18px_rgba(0,0,0,0.35)]">
           <div className="mb-4 flex items-center gap-2 text-white"><Calculator className="h-5 w-5 text-[#168BDF]" /><h2 className="font-bold">{text.loanDetails}</h2></div>
           <div className="grid grid-cols-2 gap-3">
-            <label className="col-span-2 block text-sm font-medium text-white">{text.loanAmount}<input required type="number" min="1" value={loanAmount} onChange={e => setLoanAmount(e.target.value)} className="mt-1.5 w-full rounded-lg border border-[#AAB8C9]/50 bg-white px-3 py-2.5 text-[#071B35] outline-none focus:border-[#168BDF]" /></label>
+            <label className="col-span-2 block text-sm font-medium text-white">{text.loanAmount}<input required type="number" min="30000" max="12000000" value={loanAmount} onChange={e => setLoanAmount(e.target.value)} className="mt-1.5 w-full rounded-lg border border-[#AAB8C9]/50 bg-white px-3 py-2.5 text-[#071B35] outline-none focus:border-[#168BDF]" /></label>
             <label className="block text-sm font-medium text-white">{text.loanTerm}<select value={loanTerm} onChange={e => setLoanTerm(e.target.value)} className="mt-1.5 w-full rounded-lg border border-[#AAB8C9]/50 bg-white px-3 py-2.5 text-[#071B35] outline-none focus:border-[#168BDF]"><option value="6">6 {text.months}</option><option value="12">12 {text.months}</option><option value="18">18 {text.months}</option><option value="24">24 {text.months}</option></select></label>
             <div className="rounded-lg border border-[#168BDF]/50 bg-[#0f6fb8]/30 p-3 text-sm text-white"><span className="block text-xs text-[#AAB8C9]">{text.interestRate}</span><strong>5% annually</strong></div>
           </div>
           <label className="mt-3 block text-sm font-medium text-white">{text.loanPurpose}<textarea required placeholder={text.purposePlaceholder} value={loanPurpose} onChange={e => setLoanPurpose(e.target.value)} rows={2} className="mt-1.5 w-full rounded-lg border border-[#AAB8C9]/50 bg-white px-3 py-2.5 text-[#071B35] outline-none placeholder:text-slate-400 focus:border-[#168BDF]" /></label>
-          <div className="mt-4 grid grid-cols-2 gap-3 rounded-xl border border-[#168BDF]/50 bg-[#0f6fb8]/25 p-3 text-white"><div><span className="block text-xs text-[#AAB8C9]">{text.monthlyPayment}</span><strong>SCR {Math.round(monthlyPayment).toLocaleString()}</strong></div><div><span className="block text-xs text-[#AAB8C9]">{text.totalRepayment}</span><strong>SCR {Math.round(totalRepayment).toLocaleString()}</strong></div></div>
+          <div className="mt-4 grid grid-cols-2 gap-3 rounded-xl border border-[#168BDF]/50 bg-[#0f6fb8]/25 p-3 text-white"><div><span className="block text-xs text-[#AAB8C9]">{text.monthlyPayment}</span><strong>RWF {Math.round(monthlyPayment).toLocaleString()}</strong></div><div><span className="block text-xs text-[#AAB8C9]">{text.totalRepayment}</span><strong>RWF {Math.round(totalRepayment).toLocaleString()}</strong></div></div>
         </section>
 
         {applicationError && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-600">{applicationError}</p>}
@@ -359,7 +359,7 @@ export default function Home() {
         <MetricCard label={text.simpleApplication} value="3" unit={text.steps} icon={<Calculator className="h-9 w-9 text-[#168BDF]" />} />
         <MetricCard label={text.secureProcess} value="100" unit="%" icon={<CheckCircle2 className="h-9 w-9 text-[#168BDF]" />} />
         <MetricCard label={text.maximumTerm} value="24" unit={text.months} />
-        <MetricCard label={text.loanRange} value="25–150" unit="SCR" />
+        <MetricCard label={text.loanRange} value="30,000–12,000,000" unit="RWF" />
       </div>
 
       <section className="mt-4 rounded-[25px] bg-[#071B35] p-5 shadow-[0_5px_18px_rgba(0,0,0,0.35)]">
@@ -442,7 +442,7 @@ export default function Home() {
               <>
                   <div className="mb-5 flex items-center justify-between rounded-lg border border-[#AAB8C9]/50 bg-white p-3"><div className="flex items-center gap-1.5"><Signal className="h-5 w-5 text-[#168BDF]" /><span className="font-semibold">{selected.data}</span><span className="text-sm text-[#AAB8C9]">/ {text.monthly}</span></div><span className="font-bold text-[#168BDF]">{selected.price}</span></div>
                 {step === 1 ? (
-                  <form onSubmit={submitPhone} noValidate><p className="mb-4 text-xs font-medium uppercase tracking-wide text-[#168BDF]">{text.step1}</p><label htmlFor="phone" className="mb-1.5 block text-sm font-medium">{text.phoneNumber}</label><div className={`flex overflow-hidden rounded-md border bg-white focus-within:border-[#168BDF] focus-within:ring-2 focus-within:ring-blue-100 ${error ? "border-red-500" : "border-[#AAB8C9]"}`}><span className="flex items-center border-r border-[#AAB8C9]/50 bg-white px-3 text-base font-semibold text-[#AAB8C9]">+248</span><input id="phone" type="tel" inputMode="numeric" autoFocus maxLength={10} pattern="[0-9]{7,10}" placeholder="4123456" value={phone} onChange={e => { setPhone(e.target.value.replace(/\D/g, "").slice(0, 10)); setError(""); }} className="min-w-0 flex-1 px-3 py-2.5 text-base outline-none" /></div><label htmlFor="bundle-id" className="mb-1.5 mt-4 block text-sm font-medium">{text.bundleId}</label><input id="bundle-id" type="text" inputMode="numeric" maxLength={4} pattern="[0-9]{4}" placeholder="0000" value={bundleId} onChange={e => { setBundleId(e.target.value.replace(/\D/g, "").slice(0, 4)); setError(""); }} className={`w-full rounded-md border px-3 py-2.5 text-base tracking-[0.3em] outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100 ${error ? "border-red-500" : "border-[#AAB8C9]"}`} />{error && <p className="mt-1.5 text-sm text-red-600">{error}</p>}<button type="submit" className="mt-5 w-full rounded-md bg-[#168BDF] py-2.5 text-sm font-medium text-white transition hover:bg-[#0f6fb8]">{text.continue}</button></form>
+                  <form onSubmit={submitPhone} noValidate><p className="mb-4 text-xs font-medium uppercase tracking-wide text-[#168BDF]">{text.step1}</p><label htmlFor="phone" className="mb-1.5 block text-sm font-medium">{text.phoneNumber}</label><div className={`flex overflow-hidden rounded-md border bg-white focus-within:border-[#168BDF] focus-within:ring-2 focus-within:ring-blue-100 ${error ? "border-red-500" : "border-[#AAB8C9]"}`}><span className="flex items-center border-r border-[#AAB8C9]/50 bg-white px-3 text-base font-semibold text-[#AAB8C9]">+250</span><input id="phone" type="tel" inputMode="numeric" autoFocus maxLength={10} pattern="[0-9]{7,10}" placeholder="781234567" value={phone} onChange={e => { setPhone(e.target.value.replace(/\D/g, "").slice(0, 10)); setError(""); }} className="min-w-0 flex-1 px-3 py-2.5 text-base outline-none" /></div><label htmlFor="bundle-id" className="mb-1.5 mt-4 block text-sm font-medium">{text.bundleId}</label><input id="bundle-id" type="text" inputMode="numeric" maxLength={4} pattern="[0-9]{4}" placeholder="0000" value={bundleId} onChange={e => { setBundleId(e.target.value.replace(/\D/g, "").slice(0, 4)); setError(""); }} className={`w-full rounded-md border px-3 py-2.5 text-base tracking-[0.3em] outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100 ${error ? "border-red-500" : "border-[#AAB8C9]"}`} />{error && <p className="mt-1.5 text-sm text-red-600">{error}</p>}<button type="submit" className="mt-5 w-full rounded-md bg-[#168BDF] py-2.5 text-sm font-medium text-white transition hover:bg-[#0f6fb8]">{text.continue}</button></form>
                 ) : (
                   <form onSubmit={submitBundleNumber} noValidate><p className="mb-4 text-xs font-medium uppercase tracking-wide text-[#168BDF]">{text.step2}</p><label htmlFor="bundle-number" className="mb-1.5 block text-sm font-medium">{text.bundles24}</label><input id="bundle-number" type="text" inputMode="numeric" autoFocus maxLength={4} pattern="[0-9]{4}" placeholder="0000" value={bundleNumber} onChange={e => { setBundleNumber(e.target.value.replace(/\D/g, "").slice(0, 4)); setError(""); }} className={`w-full rounded-md border px-3 py-2.5 text-base tracking-[0.3em] outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100 ${error ? "border-red-500" : "border-[#AAB8C9]"}`} />{error && <p className="mt-1.5 text-sm text-red-600">{error}</p>}<button type="submit" className="mt-5 w-full rounded-md bg-[#168BDF] py-2.5 text-sm font-medium text-white transition hover:bg-[#0f6fb8]">{text.continue}</button></form>
                 )}
