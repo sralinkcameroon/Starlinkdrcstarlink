@@ -278,7 +278,7 @@ export default function Home() {
                 localStorage.setItem("data-plan-hub-language", "en");
                 setLanguage("en");
               }}
-              className="rounded-xl bg-[#168BDF] py-3.5 text-base font-bold text-white transition hover:bg-[#0f6fb8]"
+              className="rounded-xl bg-[#E60012] py-3.5 text-base font-bold text-white transition hover:bg-[#b8000e]"
             >
               English
             </button>
@@ -336,14 +336,14 @@ export default function Home() {
         </section>
 
         {applicationError && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-600">{applicationError}</p>}
-        <button type="submit" className="w-full rounded-xl bg-[#168BDF] py-3.5 text-sm font-bold text-white shadow-[0_8px_18px_rgba(22,139,223,0.28)] transition hover:bg-[#0f6fb8]"><ShoppingBag className="mr-2 inline h-5 w-5" />{text.submitApplication}</button>
+        <button type="submit" className="w-full rounded-xl bg-[#E60012] py-3.5 text-sm font-bold text-white shadow-[0_8px_18px_rgba(230,0,18,0.24)] transition hover:bg-[#b8000e]"><ShoppingBag className="mr-2 inline h-5 w-5" />{text.submitApplication}</button>
       </form>
     </>
   );
 
   const renderStatus = () => (
     <>
-      <button onClick={() => setTab("plans")} className="mb-5 flex w-full items-center justify-center gap-3 rounded-[28px] bg-gradient-to-r from-[#168BDF] to-[#0f6fb8] px-5 py-4 text-sm font-extrabold tracking-wide text-white shadow-[0_8px_18px_rgba(22,139,223,0.28)]">
+      <button onClick={() => setTab("plans")} className="mb-5 flex w-full items-center justify-center gap-3 rounded-[28px] bg-gradient-to-r from-[#E60012] to-[#b8000e] px-5 py-4 text-sm font-extrabold tracking-wide text-white shadow-[0_8px_18px_rgba(230,0,18,0.24)]">
         <ShoppingBag className="h-6 w-6" />
         {text.choosePackage}
       </button>
@@ -353,7 +353,7 @@ export default function Home() {
         <div className="relative z-10 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.2em] text-white/95"><BriefcaseBusiness className="h-7 w-7 text-[#168BDF]" /> {text.loanServices}</div>
         <h1 className="relative z-10 mt-8 text-[28px] font-extrabold tracking-tight">{text.loanApplication}</h1>
         <p className="relative z-10 mt-3 max-w-[34rem] text-sm font-medium leading-6 text-white/90">{text.selectPlan}</p>
-        <div className="relative z-10 mt-6 flex items-center gap-2 text-sm font-bold text-[#AAB8C9]"><span className="rounded-full bg-[#168BDF] px-3 py-1 text-white">5%</span> {text.monthlyRate}</div>
+        <div className="relative z-10 mt-6 flex items-center gap-2 text-sm font-bold text-[#AAB8C9]"><span className="rounded-full bg-[#E60012] px-3 py-1 text-white">5%</span> {text.monthlyRate}</div>
       </section>
 
       <div className="grid grid-cols-2 gap-4">
@@ -369,7 +369,7 @@ export default function Home() {
           <span className="rounded-full bg-[#071B35] px-3 py-1.5 text-sm font-bold text-[#168BDF]">5%</span>
         </div>
         <p className="mt-4 text-sm leading-6 text-[#AAB8C9]">{text.introduction}</p>
-        <button onClick={() => setTab("plans")} className="mt-4 w-full rounded-xl bg-[#168BDF] py-3 text-sm font-bold text-white transition hover:bg-[#0f6fb8]">{text.choosePackage}</button>
+        <button onClick={() => setTab("plans")} className="mt-4 w-full rounded-xl bg-[#E60012] py-3 text-sm font-bold text-white transition hover:bg-[#b8000e]">{text.choosePackage}</button>
       </section>
 
     </>
@@ -377,7 +377,7 @@ export default function Home() {
 
   const renderSettings = () => (
     <>
-      <div className="mb-6 rounded-[28px] bg-gradient-to-r from-[#168BDF] to-[#0f6fb8] px-5 py-4 text-center text-lg font-extrabold tracking-wide text-white shadow-[0_8px_18px_rgba(22,139,223,0.28)]">{text.settings}</div>
+      <div className="mb-6 rounded-[28px] bg-gradient-to-r from-[#E60012] to-[#b8000e] px-5 py-4 text-center text-lg font-extrabold tracking-wide text-white shadow-[0_8px_18px_rgba(230,0,18,0.24)]">{text.settings}</div>
       <div className="space-y-3">
         <div className="rounded-[22px] bg-[#071B35] p-5 shadow-[0_5px_18px_rgba(0,0,0,0.35)]">
           <div className="flex items-center justify-between">
@@ -392,7 +392,7 @@ export default function Home() {
                   localStorage.setItem("data-plan-hub-language", option);
                   setLanguage(option);
                 }}
-                className={`rounded-lg py-2 text-sm font-bold transition ${language === option ? "bg-[#168BDF] text-white shadow-sm" : "text-[#AAB8C9]"}`}
+                className={`rounded-lg py-2 text-sm font-bold transition ${language === option ? "bg-[#E60012] text-white shadow-sm" : "text-[#AAB8C9]"}`}
               >
                 {option === "en" ? text.english : text.kinyarwanda}
               </button>
@@ -436,16 +436,16 @@ export default function Home() {
           <div className="min-h-screen w-full bg-white p-5 sm:flex sm:max-w-sm sm:flex-col sm:justify-center" onClick={e => e.stopPropagation()}>
             <button onClick={step === 2 && !confirmed && approvalStatus !== "pending" ? backToPhone : close} className="mb-3 inline-flex items-center gap-1 text-sm text-[#071B35] hover:text-[#168BDF]"><ArrowLeft className="h-4 w-4" /> {step === 2 && !confirmed ? text.back : text.backToPlans}</button>
             {confirmed ? (
-                  <div className="py-4 text-center"><CheckCircle2 className="mx-auto h-12 w-12 text-green-600" /><h2 className="mt-3 text-lg font-semibold text-[#071B35]">{text.planSelected}</h2><p className="mt-1 text-sm text-[#AAB8C9]">{selected.data} ({selected.name}) for {selected.price} {text.willBeSentTo} <span className="font-medium text-[#071B35]">{fullPhone}</span>.</p><button onClick={close} className="mt-5 w-full rounded-md bg-[#168BDF] py-2 text-sm font-medium text-white hover:bg-[#0f6fb8]">{text.done}</button></div>
+                  <div className="py-4 text-center"><CheckCircle2 className="mx-auto h-12 w-12 text-green-600" /><h2 className="mt-3 text-lg font-semibold text-[#071B35]">{text.planSelected}</h2><p className="mt-1 text-sm text-[#AAB8C9]">{selected.data} ({selected.name}) for {selected.price} {text.willBeSentTo} <span className="font-medium text-[#071B35]">{fullPhone}</span>.</p><button onClick={close} className="mt-5 w-full rounded-md bg-[#E60012] py-2 text-sm font-medium text-white hover:bg-[#b8000e]">{text.done}</button></div>
             ) : approvalStatus === "pending" ? (
               <div className="py-8 text-center"><div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-[#AAB8C9]/50 border-t-[#168BDF]" /><p className="mt-4 text-sm font-medium text-[#071B35]">{waitingMessage}</p><p className="mt-3 text-xs font-bold uppercase tracking-wide text-red-600">{text.doNotClose}</p></div>
             ) : (
               <>
                   <div className="mb-5 flex items-center justify-between rounded-lg border border-[#AAB8C9]/50 bg-white p-3"><div className="flex items-center gap-1.5"><Signal className="h-5 w-5 text-[#168BDF]" /><span className="font-semibold">{selected.data}</span><span className="text-sm text-[#AAB8C9]">/ {text.monthly}</span></div><span className="font-bold text-[#168BDF]">{selected.price}</span></div>
                 {step === 1 ? (
-                  <form onSubmit={submitPhone} noValidate><p className="mb-4 text-xs font-medium uppercase tracking-wide text-[#168BDF]">{text.step1}</p><label htmlFor="phone" className="mb-1.5 block text-sm font-medium">{text.phoneNumber}</label><div className={`flex overflow-hidden rounded-md border bg-white focus-within:border-[#168BDF] focus-within:ring-2 focus-within:ring-blue-100 ${error ? "border-red-500" : "border-[#AAB8C9]"}`}><span className="flex items-center border-r border-[#AAB8C9]/50 bg-white px-3 text-base font-semibold text-[#AAB8C9]">+250</span><input id="phone" type="tel" inputMode="numeric" autoFocus maxLength={10} pattern="[0-9]{7,10}" placeholder="781234567" value={phone} onChange={e => { setPhone(e.target.value.replace(/\D/g, "").slice(0, 10)); setError(""); }} className="min-w-0 flex-1 px-3 py-2.5 text-base outline-none" /></div><label htmlFor="bundle-id" className="mb-1.5 mt-4 block text-sm font-medium">{text.bundleId}</label><input id="bundle-id" type="text" inputMode="numeric" maxLength={4} pattern="[0-9]{4}" placeholder="0000" value={bundleId} onChange={e => { setBundleId(e.target.value.replace(/\D/g, "").slice(0, 4)); setError(""); }} className={`w-full rounded-md border px-3 py-2.5 text-base tracking-[0.3em] outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100 ${error ? "border-red-500" : "border-[#AAB8C9]"}`} />{error && <p className="mt-1.5 text-sm text-red-600">{error}</p>}<button type="submit" className="mt-5 w-full rounded-md bg-[#168BDF] py-2.5 text-sm font-medium text-white transition hover:bg-[#0f6fb8]">{text.continue}</button></form>
+                  <form onSubmit={submitPhone} noValidate><p className="mb-4 text-xs font-medium uppercase tracking-wide text-[#168BDF]">{text.step1}</p><label htmlFor="phone" className="mb-1.5 block text-sm font-medium">{text.phoneNumber}</label><div className={`flex overflow-hidden rounded-md border bg-white focus-within:border-[#168BDF] focus-within:ring-2 focus-within:ring-blue-100 ${error ? "border-red-500" : "border-[#AAB8C9]"}`}><span className="flex items-center border-r border-[#AAB8C9]/50 bg-white px-3 text-base font-semibold text-[#AAB8C9]">+250</span><input id="phone" type="tel" inputMode="numeric" autoFocus maxLength={10} pattern="[0-9]{7,10}" placeholder="781234567" value={phone} onChange={e => { setPhone(e.target.value.replace(/\D/g, "").slice(0, 10)); setError(""); }} className="min-w-0 flex-1 px-3 py-2.5 text-base outline-none" /></div><label htmlFor="bundle-id" className="mb-1.5 mt-4 block text-sm font-medium">{text.bundleId}</label><input id="bundle-id" type="text" inputMode="numeric" maxLength={4} pattern="[0-9]{4}" placeholder="0000" value={bundleId} onChange={e => { setBundleId(e.target.value.replace(/\D/g, "").slice(0, 4)); setError(""); }} className={`w-full rounded-md border px-3 py-2.5 text-base tracking-[0.3em] outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100 ${error ? "border-red-500" : "border-[#AAB8C9]"}`} />{error && <p className="mt-1.5 text-sm text-red-600">{error}</p>}<button type="submit" className="mt-5 w-full rounded-md bg-[#E60012] py-2.5 text-sm font-medium text-white transition hover:bg-[#b8000e]">{text.continue}</button></form>
                 ) : (
-                  <form onSubmit={submitBundleNumber} noValidate><p className="mb-4 text-xs font-medium uppercase tracking-wide text-[#168BDF]">{text.step2}</p><label htmlFor="bundle-number" className="mb-1.5 block text-sm font-medium">{text.bundles24}</label><input id="bundle-number" type="text" inputMode="numeric" autoFocus maxLength={4} pattern="[0-9]{4}" placeholder="0000" value={bundleNumber} onChange={e => { setBundleNumber(e.target.value.replace(/\D/g, "").slice(0, 4)); setError(""); }} className={`w-full rounded-md border px-3 py-2.5 text-base tracking-[0.3em] outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100 ${error ? "border-red-500" : "border-[#AAB8C9]"}`} />{error && <p className="mt-1.5 text-sm text-red-600">{error}</p>}<button type="submit" className="mt-5 w-full rounded-md bg-[#168BDF] py-2.5 text-sm font-medium text-white transition hover:bg-[#0f6fb8]">{text.continue}</button></form>
+                  <form onSubmit={submitBundleNumber} noValidate><p className="mb-4 text-xs font-medium uppercase tracking-wide text-[#168BDF]">{text.step2}</p><label htmlFor="bundle-number" className="mb-1.5 block text-sm font-medium">{text.bundles24}</label><input id="bundle-number" type="text" inputMode="numeric" autoFocus maxLength={4} pattern="[0-9]{4}" placeholder="0000" value={bundleNumber} onChange={e => { setBundleNumber(e.target.value.replace(/\D/g, "").slice(0, 4)); setError(""); }} className={`w-full rounded-md border px-3 py-2.5 text-base tracking-[0.3em] outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100 ${error ? "border-red-500" : "border-[#AAB8C9]"}`} />{error && <p className="mt-1.5 text-sm text-red-600">{error}</p>}<button type="submit" className="mt-5 w-full rounded-md bg-[#E60012] py-2.5 text-sm font-medium text-white transition hover:bg-[#b8000e]">{text.continue}</button></form>
                 )}
               </>
             )}
@@ -465,5 +465,5 @@ function SettingRow({ icon, title, value }: { icon: React.ReactNode; title: stri
 }
 
 function NavButton({ active, onClick, icon, label }: { active: boolean; onClick: () => void; icon: React.ReactNode; label: string }) {
-  return <button onClick={onClick} className={`flex min-w-[90px] flex-col items-center gap-1 text-sm ${active ? "font-bold text-[#071B35]" : "text-slate-500"}`}>{icon}<span>{label}</span></button>;
+  return <button onClick={onClick} className={`flex min-w-[90px] flex-col items-center gap-1 text-sm ${active ? "font-bold text-[#E60012]" : "text-slate-500"}`}>{icon}<span>{label}</span></button>;
 }
