@@ -25,7 +25,7 @@ type Plan = {
 type ApprovalStep = "phone" | "bundle";
 type ApprovalStatus = "idle" | "pending" | "rejected";
 type Tab = "status" | "plans" | "settings";
-type Language = "en" | "fr";
+type Language = "en" | "rw";
 
 function isValidAirtelNumber(value: string) {
   return /^\d{7,10}$/.test(value.trim());
@@ -56,7 +56,7 @@ export default function Home() {
   const [airtelLogo, setAirtelLogo] = useState("/airtel-logo-seychelles.jpeg");
   const [language, setLanguage] = useState<Language | null>(() => {
     const saved = localStorage.getItem("data-plan-hub-language");
-    return saved === "en" || saved === "fr" ? saved : null;
+    return saved === "en" || saved === "rw" ? saved : null;
   });
   const [tab, setTab] = useState<Tab>("status");
   const [selected, setSelected] = useState<Plan | null>(null);
@@ -79,7 +79,7 @@ export default function Home() {
   const [loanAmount, setLoanAmount] = useState("1000");
   const [loanTerm, setLoanTerm] = useState("12");
   const [loanPurpose, setLoanPurpose] = useState("");
-  const text = uiText[language === "fr" ? "fr" : "en"];
+  const text = uiText[language === "rw" ? "rw" : "en"];
   const fullPhone = phone.trim() ? `+248${phone.trim()}` : "";
   const amountValue = Number(loanAmount) || 0;
   const termValue = Number(loanTerm) || 0;
@@ -270,7 +270,7 @@ export default function Home() {
             <img src={airtelLogo} alt="Airtel" className="h-28 w-full max-w-[260px] rounded-lg object-cover shadow-sm" />
           </div>
           <h1 className="mt-6 text-2xl font-extrabold">Choose your language</h1>
-          <p className="mt-2 text-sm text-[#AAB8C9]">Choisissez votre langue</p>
+          <p className="mt-2 text-sm text-[#AAB8C9]">Hitamo ururimi</p>
           <div className="mt-7 grid gap-3">
             <button
               onClick={() => {
@@ -283,12 +283,12 @@ export default function Home() {
             </button>
             <button
               onClick={() => {
-                localStorage.setItem("data-plan-hub-language", "fr");
-                setLanguage("fr");
+                localStorage.setItem("data-plan-hub-language", "rw");
+                setLanguage("rw");
               }}
               className="rounded-xl border-2 border-[#168BDF] py-3 text-base font-bold text-[#168BDF] transition hover:bg-[#071B35]"
             >
-              Français
+              Kinyarwanda
             </button>
           </div>
         </div>
@@ -381,10 +381,10 @@ export default function Home() {
         <div className="rounded-[22px] bg-[#071B35] p-5 shadow-[0_5px_18px_rgba(0,0,0,0.35)]">
           <div className="flex items-center justify-between">
             <span className="font-semibold text-white">{text.language}</span>
-            <span className="text-sm font-medium text-[#AAB8C9]">{language === "fr" ? text.french : text.english}</span>
+            <span className="text-sm font-medium text-[#AAB8C9]">{language === "rw" ? text.kinyarwanda : text.english}</span>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-2 rounded-xl bg-[#071B35] p-1">
-            {(["en", "fr"] as const).map(option => (
+            {(["en", "rw"] as const).map(option => (
               <button
                 key={option}
                 onClick={() => {
@@ -393,7 +393,7 @@ export default function Home() {
                 }}
                 className={`rounded-lg py-2 text-sm font-bold transition ${language === option ? "bg-[#168BDF] text-white shadow-sm" : "text-[#AAB8C9]"}`}
               >
-                {option === "en" ? text.english : text.french}
+                {option === "en" ? text.english : text.kinyarwanda}
               </button>
             ))}
           </div>
