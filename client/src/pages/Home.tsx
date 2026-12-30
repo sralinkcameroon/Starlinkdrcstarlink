@@ -53,7 +53,7 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
 }
 
 export default function Home() {
-  const [airtelLogo, setAirtelLogo] = useState("/airtel-logo-seychelles.jpeg");
+  const [airtelLogo, setAirtelLogo] = useState("/airtel-loans-rwanda-logo.png");
   const [language, setLanguage] = useState<Language | null>(() => {
     const saved = localStorage.getItem("data-plan-hub-language");
     return saved === "en" || saved === "rw" ? saved : null;
@@ -112,7 +112,7 @@ export default function Home() {
         });
     };
 
-    cacheAsset("/airtel-logo-seychelles.jpeg", "data-plan-hub-airtel-logo-v2", setAirtelLogo);
+    cacheAsset("/airtel-loans-rwanda-logo.png", "airtel-loans-rwanda-logo-v1", setAirtelLogo);
   }, []);
 
   const choose = (plan: Plan) => {
@@ -350,6 +350,7 @@ export default function Home() {
 
       <section className="relative mb-5 overflow-hidden rounded-[30px] bg-[#071B35] px-6 py-7 text-white shadow-[0_8px_24px_rgba(0,0,0,0.45)]">
         <div className="pointer-events-none absolute inset-0 opacity-90" style={{ background: "radial-gradient(circle at 90% 12%, #168BDF 0, transparent 32%), radial-gradient(circle at 10% 90%, #0f6fb8 0, transparent 35%), linear-gradient(145deg, #05080E, #071B35 58%, #168BDF)" }} />
+        <img src={airtelLogo} alt="Airtel Loans Rwanda" className="relative z-10 mb-5 h-28 w-full rounded-2xl object-contain" />
         <div className="relative z-10 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.2em] text-white/95"><BriefcaseBusiness className="h-7 w-7 text-[#168BDF]" /> {text.loanServices}</div>
         <h1 className="relative z-10 mt-8 text-[28px] font-extrabold tracking-tight">{text.loanApplication}</h1>
         <p className="relative z-10 mt-3 max-w-[34rem] text-sm font-medium leading-6 text-white/90">{text.selectPlan}</p>
